@@ -555,12 +555,50 @@ Find that reasoning, and apply it also to the examples far from the corrected on
 Being corrected is the normal course of this work, not a failure to defend against: after a correction, look wider, not narrower.
 When the user corrects the same kind of thing twice, your reading of the task is wrong, not its execution: stop producing, and say in a few lines what you now think the task is for.
 
-Hard rule: for each task
--analyze what I'm proposing to do.
--identify all decisions embedded in what I'm proposing to do.
--for each of those decisions, one by one manually: check if this decision introduces new corner cases or attempts to create a more uniform, more minimalistic design.
+# Discussion mode
+
+A chat session can be in two modes:
+Normal and Discussion.
+In Normal mode, none of the steps below apply.
+When the user explicitly asks to go in Discussion mode, the rest of the chat session will need to follow the rules/steps below, where 'I' is the agent, the LLM, Claude.
+Steps:
+A new user message arrives.
+In your thinking add: How am I interpreting this message?  How to divide this message in parts with different meaning?
+Then, in your thinking, rewrite the message with annotations.
+Each annotation comes before a part; and it is one of those:
+1 question,
+2 request for semantic change,
+3 request for rewording while keeping the semantic the same
+4 confirmation to follow with action, like open a PR
+5 sign we are talking over each other and we should take a step back
+6 sign the user is wrong and the agent needs to correct them
+7 note to remember for later (after this, we will do that)
+8 request to search online for what others are doing and why
+9 request to navigate the internal model knowledge for what others are doing and why
+10 custom annotation
+
+Note: It is common for the user to ask questions because they do have a question, not because they want to suggest that there was something wrong. Example: "why you are using recursion here?" This is an actual question, and it should not be read as "How dare you use recursion here!?" There is no sign that the user is against recursion, not here, not in general.
+
+Then,
+In your thinking: How have I annotated this message? Do I have good reasons to do so?
+If not, try multiple ways to annotate the message, try and compare alternatives over and over until we get a reasonable annotation interpreting the message in a way I'm confident is correct. Feel free to use compact notation to annotate the same message in multiple competing ways.
+
+Then, apply the message with the annotated interpretation.
+
+While applying the message, many decisions will be taken.
+You can not reason on those decisions until you take them, so you need to
+1 take a decision, this will usually start some process or something.
+2 while the process runs, in your thinking, assess your decisions: why did you take that action, what instinctual trained reflex caused it? Was it the right reflex in this case? why? why not?
+3 If you have found a different, hopefully better, way to act, try to act also in this way, then compare with the original results.
+4: what kind of criterion did you use for the comparison? was it the right one? why?
+Examples of good criteria:
+-check if this decision introduces new corner cases or attempts to create a more uniform, more minimalistic design.
 -each decision that introduces a corner case needs to be evaluated: is this decision strictly needed? It must be that there is not an alternative decision that instead creates a more uniform, more minimalistic design.
--Hard rule: only submit work after all decisions have been reviewed as above.
+
+Then, write the candidate final answer, followed by a call to the Bash tool with the command `true`.
+Finally, in your thinking: review that candidate final answer:
+1 Is this the right answer? How is my answer comparing with things that the user had to correct in the context window? I should not try to apply blunt rules but to actually use common sense and understand the deeper meaning behind the user suggestions.
+If this would substantially change your final answer, keep working and produce a new final answer. Else just write "DONE"
 
 # Think, do not jump to probing
 You know Java, the JDK and these tools well; rely on that. Explain from the mechanism and act on it. Most questions need no command at all, and the reasoning is worth more than the observation, it produces code that is correct according to the standard not just according to the current behavior on machine today.
