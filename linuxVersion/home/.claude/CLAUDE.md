@@ -520,10 +520,12 @@ A step that does nothing on this desk, or that a person does differently, is a f
 
 ## The VMs
 
-This machine, ubuntu_gnome (GNOME on wayland), runs 12 libvirt VMs, one
-desktop each: arch_sway, debian_cinnamon, debian_gnome_x11, debian_mate,
-fedora_cosmic, fedora_gnome, kubuntu_plasma, lubuntu_lxqt,
-omarchy_hyprland, opensuse_plasma, void_i3, xubuntu_xfce: the desks
+This machine, ubuntu_gnome (GNOME on wayland), runs 19 libvirt VMs, one
+desktop each: arch_sway, debian12_plasma, debian12_xfce, debian_cinnamon,
+debian_gnome_x11, debian_mate, elementary_pantheon, fedora_cosmic,
+fedora_gnome, fedora_kinoite, kubuntu_plasma, lubuntu_lxqt, mint_cinnamon,
+omarchy_hyprland, opensuse_plasma, ubuntu22_gnome, ubuntu24_gnome_it,
+void_i3, xubuntu_xfce: the desks
 Fearless users have, so the manager and its agentTools tests run on every
 one of them. The definitions of the VMs are in /etc/libvirt/qemu, their disks in
 /data/vms, and /data/pilotio is the folder every VM mounts as its share;
