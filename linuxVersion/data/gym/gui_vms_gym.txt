@@ -9,6 +9,14 @@ arch_sway
 /data/AgentsCoordination/linuxVersion/autoScripts/vm.sh open arch_sway
 /data/AgentsCoordination/linuxVersion/autoScripts/vm.sh close arch_sway
 
+debian12_plasma
+/data/AgentsCoordination/linuxVersion/autoScripts/vm.sh open debian12_plasma
+/data/AgentsCoordination/linuxVersion/autoScripts/vm.sh close debian12_plasma
+
+debian12_xfce
+/data/AgentsCoordination/linuxVersion/autoScripts/vm.sh open debian12_xfce
+/data/AgentsCoordination/linuxVersion/autoScripts/vm.sh close debian12_xfce
+
 debian_cinnamon
 /data/AgentsCoordination/linuxVersion/autoScripts/vm.sh open debian_cinnamon
 /data/AgentsCoordination/linuxVersion/autoScripts/vm.sh close debian_cinnamon
@@ -21,6 +29,10 @@ debian_mate
 /data/AgentsCoordination/linuxVersion/autoScripts/vm.sh open debian_mate
 /data/AgentsCoordination/linuxVersion/autoScripts/vm.sh close debian_mate
 
+elementary_pantheon
+/data/AgentsCoordination/linuxVersion/autoScripts/vm.sh open elementary_pantheon
+/data/AgentsCoordination/linuxVersion/autoScripts/vm.sh close elementary_pantheon
+
 fedora_cosmic
 /data/AgentsCoordination/linuxVersion/autoScripts/vm.sh open fedora_cosmic
 /data/AgentsCoordination/linuxVersion/autoScripts/vm.sh close fedora_cosmic
@@ -28,6 +40,10 @@ fedora_cosmic
 fedora_gnome
 /data/AgentsCoordination/linuxVersion/autoScripts/vm.sh open fedora_gnome
 /data/AgentsCoordination/linuxVersion/autoScripts/vm.sh close fedora_gnome
+
+fedora_kinoite
+/data/AgentsCoordination/linuxVersion/autoScripts/vm.sh open fedora_kinoite
+/data/AgentsCoordination/linuxVersion/autoScripts/vm.sh close fedora_kinoite
 
 kubuntu_plasma
 /data/AgentsCoordination/linuxVersion/autoScripts/vm.sh open kubuntu_plasma
@@ -37,6 +53,10 @@ lubuntu_lxqt
 /data/AgentsCoordination/linuxVersion/autoScripts/vm.sh open lubuntu_lxqt
 /data/AgentsCoordination/linuxVersion/autoScripts/vm.sh close lubuntu_lxqt
 
+mint_cinnamon
+/data/AgentsCoordination/linuxVersion/autoScripts/vm.sh open mint_cinnamon
+/data/AgentsCoordination/linuxVersion/autoScripts/vm.sh close mint_cinnamon
+
 omarchy_hyprland
 /data/AgentsCoordination/linuxVersion/autoScripts/vm.sh open omarchy_hyprland
 /data/AgentsCoordination/linuxVersion/autoScripts/vm.sh close omarchy_hyprland
@@ -44,6 +64,14 @@ omarchy_hyprland
 opensuse_plasma
 /data/AgentsCoordination/linuxVersion/autoScripts/vm.sh open opensuse_plasma
 /data/AgentsCoordination/linuxVersion/autoScripts/vm.sh close opensuse_plasma
+
+ubuntu22_gnome
+/data/AgentsCoordination/linuxVersion/autoScripts/vm.sh open ubuntu22_gnome
+/data/AgentsCoordination/linuxVersion/autoScripts/vm.sh close ubuntu22_gnome
+
+ubuntu24_gnome_it
+/data/AgentsCoordination/linuxVersion/autoScripts/vm.sh open ubuntu24_gnome_it
+/data/AgentsCoordination/linuxVersion/autoScripts/vm.sh close ubuntu24_gnome_it
 
 void_i3
 /data/AgentsCoordination/linuxVersion/autoScripts/vm.sh open void_i3
