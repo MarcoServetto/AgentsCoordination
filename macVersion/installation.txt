@@ -18,6 +18,7 @@ The user reaches the desktop remotely over VNC through Tailscale: the machine is
 Tailscale: brew install --cask tailscale-app, logged in once to the user's tailnet as mac-agents
 (/Applications/Tailscale.app/Contents/MacOS/Tailscale up --hostname=mac-agents, the printed URL goes to the user),
 key expiry disabled in the Tailscale admin console.
+Tailscale has Launch at login on (the Tailscale menu bar icon > Settings): nothing else starts Tailscale after a boot.
 Screen Sharing and Remote Login are on (System Settings > General > Sharing; macOS lets no script turn them on).
 Screen Sharing has "VNC viewers may control screen with password" on, with a password of at most 8 characters chosen by the user:
 a viewer like TigerVNC knows only that password, not the sign in of macOS.
