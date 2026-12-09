@@ -12,6 +12,19 @@ sonta has no explorer.exe, never within 5 minutes of boot. Switching user and lo
 workstation are disabled by policy (HideFastUserSwitching, DisableLockWorkstation), and the audit
 of "Other Logon/Logoff Events" is on, so a disconnect leaves a trace in the Security log.
 Claude Code is installed at %USERPROFILE%\.local\bin\claude.exe and logged in to claude.ai.
+The user reaches the desktop remotely over VNC through Tailscale, also to type the password of sonta at the logon screen.
+Tailscale: winget install Tailscale.Tailscale (scope machine), logged in once to the user's tailnet as windows-agents
+(tailscale up --unattended --hostname=windows-agents, the printed URL goes to the user; --unattended keeps it connected while nobody is logged in),
+key expiry disabled in the Tailscale admin console.
+TightVNC: winget install GlavSoft.TightVNC (scope machine), only the server, as the service tvnserver sharing the console session:
+  --override "/quiet /norestart ADDLOCAL=Server SERVER_REGISTER_AS_SERVICE=1 SERVER_ADD_FIREWALL_EXCEPTION=1
+  SET_USEVNCAUTHENTICATION=1 VALUE_OF_USEVNCAUTHENTICATION=1
+  SET_IPACCESSCONTROL=1 VALUE_OF_IPACCESSCONTROL=100.64.0.0-100.127.255.255:0,0.0.0.0-255.255.255.255:1
+  SET_ALLOWLOOPBACK=1 VALUE_OF_ALLOWLOOPBACK=0";
+  the primary password is the VNC password of C:\data\accounts.txt (at most 8 characters), set with the button Set... of the window
+  tvnserver.exe -configservice (the installer property VALUE_OF_PASSWORD stores an uppercase first letter in lowercase);
+  HKLM:\SOFTWARE\TightVNC\Server ControlPassword holds the same bytes as Password, UseControlAuthentication = 1 and RemoveWallpaper = 0 (DWord), so a connection leaves the desk as it is;
+  Set-NetFirewallRule -DisplayName TightVNC -RemoteAddress 100.64.0.0/10 (only Tailscale addresses); then Restart-Service tvnserver.
 
 Needed Tools, each at its default install path; only install if not present.
   winget install Git.Git

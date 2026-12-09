@@ -86,5 +86,10 @@ cowork-svc
 # --- Eclipse (Fearless plugin testing) ---
 eclipse
 
+# --- remote access (Tailscale, TightVNC) ---
+tailscaled
+tailscale-ipn
+tvnserver
+
 # --- java (Fearless builds and tests) ---
 java 150
