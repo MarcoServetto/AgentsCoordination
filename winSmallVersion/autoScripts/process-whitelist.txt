@@ -126,5 +126,10 @@ WavesAudioService
 WavesSvc64
 WavesSysSvc64
 
+# --- remote access (Tailscale, TightVNC) ---
+tailscaled
+tailscale-ipn
+tvnserver
+
 # --- java (Fearless builds and tests) ---
 java 150
