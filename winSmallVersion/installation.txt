@@ -16,13 +16,13 @@ Tailscale: winget install Tailscale.Tailscale (scope machine), logged in once to
 key expiry disabled in the Tailscale admin console.
 TightVNC: winget install GlavSoft.TightVNC (scope machine), only the server, as the service tvnserver sharing the console session:
   --override "/quiet /norestart ADDLOCAL=Server SERVER_REGISTER_AS_SERVICE=1 SERVER_ADD_FIREWALL_EXCEPTION=1
-  SET_USEVNCAUTHENTICATION=1 VALUE_OF_USEVNCAUTHENTICATION=1 SET_PASSWORD=1 VALUE_OF_PASSWORD=<VNC password>
-  SET_USECONTROLAUTHENTICATION=1 VALUE_OF_USECONTROLAUTHENTICATION=1 SET_CONTROLPASSWORD=1 VALUE_OF_CONTROLPASSWORD=<VNC password>
+  SET_USEVNCAUTHENTICATION=1 VALUE_OF_USEVNCAUTHENTICATION=1
   SET_IPACCESSCONTROL=1 VALUE_OF_IPACCESSCONTROL=100.64.0.0-100.127.255.255:0,0.0.0.0-255.255.255.255:1
-  SET_ALLOWLOOPBACK=1 VALUE_OF_ALLOWLOOPBACK=0"
-  with the VNC password of C:\data\accounts.txt (at most 8 characters);
-  Set-NetFirewallRule -DisplayName TightVNC -RemoteAddress 100.64.0.0/10 (only Tailscale addresses);
-  HKLM:\SOFTWARE\TightVNC\Server RemoveWallpaper = 0 (DWord), so a connection leaves the desk as it is; then Restart-Service tvnserver.
+  SET_ALLOWLOOPBACK=1 VALUE_OF_ALLOWLOOPBACK=0";
+  the primary password is the VNC password of C:\data\accounts.txt (at most 8 characters), set with the button Change... of the window
+  tvnserver.exe -configservice (the installer property VALUE_OF_PASSWORD stores an uppercase first letter in lowercase);
+  HKLM:\SOFTWARE\TightVNC\Server ControlPassword holds the same bytes as Password, UseControlAuthentication = 1 and RemoveWallpaper = 0 (DWord), so a connection leaves the desk as it is;
+  Set-NetFirewallRule -DisplayName TightVNC -RemoteAddress 100.64.0.0/10 (only Tailscale addresses); then Restart-Service tvnserver.
 The laptop stays on the charger.
 The power plan never sleeps, never hibernates and never turns the display off, on charger and on battery, and closing the lid does nothing:
   powercfg /change <name> 0 for each name in standby-timeout-ac, standby-timeout-dc, hibernate-timeout-ac, hibernate-timeout-dc, monitor-timeout-ac, monitor-timeout-dc
