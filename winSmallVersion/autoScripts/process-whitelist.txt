@@ -113,6 +113,7 @@ IntelAudioService
 IntelDisplayUMService
 IntelGraphicsSoftware.Service
 IntelGraphicsSoftware.Service.Graphics
+igfxShaderDistributionService
 PresentMonService
 ipf_helper
 ipf_uf
@@ -132,7 +133,7 @@ tailscale-ipn
 tvnserver
 
 # --- the PowerShell tool, also waiting for the deadline of a long command (WaitForExit) ---
-powershell
+powershell 150
 
 # --- java (Fearless builds and tests) ---
 java 150
