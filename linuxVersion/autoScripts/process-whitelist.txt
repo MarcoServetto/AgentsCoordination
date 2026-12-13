@@ -129,5 +129,8 @@ eclipse
 ydotoold
 dart:firmware-n
 
+# --- the deadline of a long command (timeout 40m <command>) ---
+timeout
+
 # --- java (Fearless builds and tests) ---
 java 150

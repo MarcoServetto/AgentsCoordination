@@ -40,5 +40,8 @@ eclipse
 # --- the Linux VM serving the NFS share of the tests (Lima) ---
 limactl
 
+# --- the deadline of a long command (timeout 40m <command>) ---
+timeout
+
 # --- java (Fearless builds and tests) ---
 java 150

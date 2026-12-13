@@ -131,5 +131,8 @@ tailscaled
 tailscale-ipn
 tvnserver
 
+# --- the PowerShell tool, also waiting for the deadline of a long command (WaitForExit) ---
+powershell
+
 # --- java (Fearless builds and tests) ---
 java 150
