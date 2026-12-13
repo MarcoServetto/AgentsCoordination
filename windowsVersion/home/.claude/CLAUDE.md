@@ -635,7 +635,7 @@ The PowerShell tool is Windows PowerShell 5.1, with no stdin, inside a sandbox:
   When the timeout of a background command runs out, the plugin stops the command and the processes still under the command, and tells the agent `The background command <id> ("<description>") reached its timeout of <n> ms and was stopped.`
   A foreground command that reaches its `timeout` is stopped too: Claude Code moves the command to the background at its timeout, and the plugin stops it there.
   `cleanup-watchdog.ps1` leaves alone the 'claude tree': every process whose chain of parents reaches a running `claude.exe`.
-  A process leaves the claude tree when its parent ends; outside the claude tree, the hourly sweep kills a process once it is older than the limit `process-whitelist.txt` gives its name: 60 minutes for a name not listed, 150 minutes for `java`, never for a name listed without minutes.
+  A process leaves the claude tree when a process in its chain of parents ends; outside the claude tree, the hourly sweep kills a process once it is older than the limit `process-whitelist.txt` gives its name: 60 minutes for a name not listed, 150 minutes for `java`, never for a name listed without minutes.
 
 # Background commands stopped for low memory
 
