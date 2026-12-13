@@ -1,8 +1,9 @@
 # Process whitelist for cleanup-watchdog.sh: one process name per line as
 # the kernel reports it (/proc/<pid>/comm, at most 15 characters) or as the
 # basename of the first or second command line word (so an interpreter's
-# script name counts), case-insensitive, # for comments. Any process of this user NOT listed
+# script name counts), case-insensitive, # for comments. Any process of this user NOT listed and outside the claude tree
 # that has been alive for more than 1 hour is killed by the hourly sweep.
+# The claude tree is every process whose chain of parents reaches a running claude.
 # A line may end with a number of minutes: a process of that name is killed
 # only once it has been alive for more than that many minutes.
 # Takes effect on the next sweep.
