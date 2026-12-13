@@ -627,9 +627,12 @@ The PowerShell tool is Windows PowerShell 5.1, with no stdin, inside a sandbox:
 - A long command runs itself in the background (the `run_in_background` option of the PowerShell tool). The harness tells the agent when that command ends, and the output file of that command holds what it printed. Nothing else waits for it: no second command polls for the end of the first one.
   Example Good: from `Coordinator\Build\src`, run `& "C:\Program Files\Java\jdk-26.0.2\bin\java.exe" -ea --module-path ..\..\..\Commons\Commons.jar --add-modules Commons scripts\TestAllFrontendCoordinatorIntegration.java` with `run_in_background` and a `timeout` of `3600000` (one hour), then do other work or end the turn; when the notice that the command ended arrives, read its output file.
   Example Bad: run the same command in the background, then run `while (Get-CimInstance Win32_Process | Where-Object CommandLine -like '*TestAllFrontendCoordinatorIntegration*') { Start-Sleep 20 }` to wait for it. `CommandLine` is the whole command line, and the command line of the PowerShell running this `while` holds the text `TestAllFrontendCoordinatorIntegration` too, so the filter always finds a process and the loop never ends.
-- A background command has a `timeout` that fits it, in milliseconds (`259200000` is 72 hours).
-  The plugin `background_deadline` refuses a background command without `timeout`; when the timeout runs out, it stops the command and the processes the command started, and tells the agent `The background command <id> ("<description>") reached its timeout of <n> ms and was stopped.`
-  `cleanup-watchdog.ps1` leaves alone every process under a running `claude.exe`; a process outside that tree (started detached with `Start-Process`, or whose parent has ended) ends by the limits of `process-whitelist.txt`: after 60 minutes, or 150 minutes for `java`.
+- A background command has a `timeout` that fits it, in milliseconds, at most `2147483647` (`259200000` is 72 hours).
+  The plugin `background_deadline` refuses a background command without such a `timeout`.
+  When the timeout of a background command runs out, the plugin stops the command and the processes still under the command, and tells the agent `The background command <id> ("<description>") reached its timeout of <n> ms and was stopped.`
+  A foreground command that reaches its `timeout` is stopped too: Claude Code moves the command to the background at its timeout, and the plugin stops it there.
+  `cleanup-watchdog.ps1` leaves alone the 'claude tree': every process whose chain of parents reaches a running `claude.exe`.
+  A process leaves the claude tree when its parent ends; outside the claude tree, the hourly sweep kills a process once it is older than the limit `process-whitelist.txt` gives its name: 60 minutes for a name not listed, 150 minutes for `java`, never for a name listed without minutes.
 
 # Background commands stopped for low memory
 

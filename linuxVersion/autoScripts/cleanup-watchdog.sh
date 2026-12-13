@@ -9,11 +9,13 @@ logLine() { lines+=("[$(date '+%Y-%m-%d %H:%M:%S')] $1"); }
 
 entries=$(grep -v '^\s*#' "$whitelistFile" | sed 's/^\s*//;s/\s*$//;s/\s\+\([0-9]\+\)$/ \1/' | grep -v '^$' | tr '[:upper:]' '[:lower:]')
 whitelist=" $(printf '%s\n' "$entries" | grep -v ' [0-9]\+$' | tr '\n' ' ') "
+underClaude=" $(ps -e -o pid=,ppid=,comm= | awk '{ p[$1] = $2; c[$1] = $3 } END { for (i in p) { for (q = p[i]; q > 1; q = p[q]) { if (c[q] == "claude") { printf "%s ", i; break } } } }') "
 killed=0
 while read -r pid etimes comm; do
   [ "$pid" = "$$" ] && continue
   [ "$pid" = "$PPID" ] && continue
   [ "$etimes" -lt 3600 ] && continue
+  case "$underClaude" in *" $pid "*) continue;; esac
   cmdline=$(tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null || true)
   set -- $cmdline
   names=" $(echo "$comm ${1:+${1##*/}} ${2:+${2##*/}}" | tr '[:upper:]' '[:lower:]') "

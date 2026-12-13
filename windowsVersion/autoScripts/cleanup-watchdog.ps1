@@ -15,7 +15,7 @@ $procs = @{}
 Get-CimInstance Win32_Process | ForEach-Object { $procs[$_.ProcessId] = $_ }
 function underClaude($p) {
   $parent = $procs[$p.ParentProcessId]
-  if ($p.ParentProcessId -le 4 -or -not $parent -or $parent.CreationDate -gt $p.CreationDate) { return $false }
+  if ($p.ParentProcessId -le 4 -or -not $parent -or -not $parent.CreationDate -or $parent.CreationDate -gt $p.CreationDate) { return $false }
   if ($parent.Name -eq 'claude.exe') { return $true }
   underClaude $parent
 }

@@ -129,5 +129,9 @@ eclipse
 ydotoold
 dart:firmware-n
 
+# --- GnuPG daemons, started on demand ---
+gpg-agent
+dirmngr
+
 # --- java (Fearless builds and tests) ---
 java 150

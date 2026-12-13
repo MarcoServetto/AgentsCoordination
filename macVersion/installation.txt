@@ -29,6 +29,7 @@ Needed Tools, each at its default install path; only install if not present.
   xcode-select --install (git, python3)
   Homebrew at /opt/homebrew: NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"; ~/.zprofile runs eval "$(/opt/homebrew/bin/brew shellenv zsh)"
   brew install gh tmux poppler (pdftoppm: lets the Read tool render PDF pages)
+  brew install rust (the Rust toolchain, cargo and rustc)
   brew install lima, then the Linux VM fileserver, which serves the NFS share LocalResources.nfsShare to the tests:
     macOS keeps on this share the file names that are not UTF-8, and mounts a folder of this share at a second place.
     limactl start --name=fileserver --vm-type=vz --network=vzNAT --mount-none --cpus=2 --memory=2 --disk=20 --tty=false template:ubuntu

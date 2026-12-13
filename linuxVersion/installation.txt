@@ -114,6 +114,7 @@ encrypted keyring, and a locked one puts an unlock prompt on a screen nobody wat
 Needed Tools, each at its default install path; only install if not present.
   sudo apt-get install git gh jq curl tmux fakeroot
   sudo apt-get install poppler-utils (pdftoppm: lets the Read tool render PDF pages)
+  sudo apt-get install cargo (the Rust toolchain, cargo and rustc)
   JDK 26 unpacked by hand at /opt/jdk-26.0.2 from https://download.oracle.com/java/26/archive/jdk-26.0.2_linux-x64_bin.tar.gz (never installed: no apt), no JAVA_HOME
   git config --global user.name marcoautomation2
   git config --global user.email marcoautomation2@outlook.com
