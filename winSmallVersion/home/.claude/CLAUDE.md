@@ -626,8 +626,16 @@ The PowerShell tool is Windows PowerShell 5.1, with no stdin, inside a sandbox:
 - A long command runs itself in the background (the `run_in_background` option of the PowerShell tool). The harness tells the agent when that command ends, and the output file of that command holds what it printed. Nothing else waits for it: no second command polls for the end of the first one.
   Example Good: from `Coordinator\Build\src`, run `& "C:\Program Files\Java\jdk-26.0.2\bin\java.exe" -ea --module-path ..\..\..\Commons\Commons.jar --add-modules Commons scripts\TestAllFrontendCoordinatorIntegration.java` with `run_in_background`, then do other work or end the turn; when the notice that the command ended arrives, read its output file.
   Example Bad: run the same command in the background, then run `while (Get-CimInstance Win32_Process | Where-Object CommandLine -like '*TestAllFrontendCoordinatorIntegration*') { Start-Sleep 20 }` to wait for it. `CommandLine` is the whole command line, and the command line of the PowerShell running this `while` holds the text `TestAllFrontendCoordinatorIntegration` too, so the filter always finds a process and the loop never ends.
-- A long command that runs while nobody watches it (an overnight task, a run left in the background) gets a deadline that fits that command: `$p = Start-Process <program> -ArgumentList <arguments> -NoNewWindow -PassThru; if (-not $p.WaitForExit(2400000)) { taskkill /T /F /PID $p.Id }` ends `<program>`, and the processes `<program>` started, after 40 minutes (2400000 milliseconds).
-  `cleanup-watchdog.ps1` ends every `java` that has been alive for more than 150 minutes, whatever the deadline.
+- A command of the PowerShell tool runs in its own `powershell.exe`, and `cleanup-watchdog.ps1` ends every `powershell.exe` that has been alive for more than 60 minutes, `run_in_background` or not.
+  A command that may run longer, or that runs while nobody watches it (an overnight task), runs detached, with a timer held by `agent-supervisor.ps1`:
+  `$p = Start-Process <program> -ArgumentList <arguments> -RedirectStandardOutput <out> -RedirectStandardError <err> -WindowStyle Hidden -PassThru; New-Item -ItemType File "C:\data\timers\<agent>_$($p.Id)_$($p.StartTime.ToFileTimeUtc())_$((Get-Date).AddHours(72).ToString('yyyyMMddHHmm'))_<label>" | Out-Null`
+  `<agent>` is the name of this agent in lowercase (`winsmall1`), `<label>` names the run with lowercase letters, digits and underscores, and `AddHours(72)` sets a deadline that fits the command.
+  The tool command ends at once; `<out>` and `<err>` receive what `<program>` prints.
+  Every minute, `agent-supervisor.ps1` checks the timer file.
+  When `<program>` has ended, it sends this agent the message `timer <label>: the job ended`.
+  When the deadline has passed, it ends `<program>` and the processes `<program>` started, and sends `timer <label>: the deadline is reached, the job and the processes it started are killed`.
+  Then it deletes the timer file.
+  While the timer file exists, `cleanup-watchdog.ps1` leaves `<program>` and the processes `<program>` started alone; without a timer, it ends every `java` that has been alive for more than 150 minutes.
 
 # Background commands stopped for low memory
 

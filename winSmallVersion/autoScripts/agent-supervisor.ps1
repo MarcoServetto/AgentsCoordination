@@ -2,6 +2,8 @@ $ErrorActionPreference = 'Stop'
 $scheduleFile = Join-Path $PSScriptRoot 'scheduledTasks.txt'
 $cleanup = Join-Path $PSScriptRoot 'cleanup-watchdog.ps1'
 $sessDir = Join-Path $env:USERPROFILE '.claude\sessions'
+$timersDir = 'C:\data\timers'
+New-Item -ItemType Directory -Force -Path $timersDir | Out-Null
 
 function send($agentName, $msg) {
   $live = Get-ChildItem -LiteralPath $sessDir -Filter '*.json' | ForEach-Object {
@@ -48,23 +50,35 @@ function start_agent($agentName, $workDir) {
   Start-Process -FilePath 'claude' -ArgumentList "--remote-control $agentName -n $agentName --continue" -WorkingDirectory $workDir -WindowStyle Hidden
 }
 
-function check_action() {
+function check_action($last, $now) {
   if (-not (Test-Path -LiteralPath $scheduleFile)) {
     send 'winSmallCoordinator' 'scheduler_failed'
-    return -1
+    return $false
   }
-  $now = Get-Date
   foreach ($line in Get-Content -LiteralPath $scheduleFile) {
     if (-not $line.Trim()) { continue }
     $parts = $line -split ',' | ForEach-Object { $_.Trim() }
     $time = [datetime]::ParseExact($parts[0], 'HH:mm', $null)
-    $scheduled = Get-Date -Hour $time.Hour -Minute $time.Minute -Second 0
-    if ([math]::Abs(($now - $scheduled).TotalMinutes) -lt 1) {
-      send $parts[1] $parts[2]
-      return 10
-    }
+    $scheduled = $now.Date.AddHours($time.Hour).AddMinutes($time.Minute)
+    if ($scheduled -gt $last -and $scheduled -le $now) { send $parts[1] $parts[2] }
   }
-  return 1
+  return $true
+}
+
+function check_timers() {
+  foreach ($timer in Get-ChildItem -LiteralPath $timersDir -File) {
+    $agentName, $id, $start, $deadline, $label = $timer.Name -split '_', 5
+    $proc = Get-Process -Id $id -ErrorAction SilentlyContinue
+    if (-not ($proc -and $proc.StartTime.ToFileTimeUtc() -eq [int64]$start)) {
+      send $agentName "timer ${label}: the job ended"
+      Remove-Item -LiteralPath $timer.FullName
+      continue
+    }
+    if ((Get-Date) -lt [datetime]::ParseExact($deadline, 'yyyyMMddHHmm', $null)) { continue }
+    taskkill /T /F /PID $id | Out-Null
+    send $agentName "timer ${label}: the deadline is reached, the job and the processes it started are killed"
+    Remove-Item -LiteralPath $timer.FullName
+  }
 }
 
 Register-ObjectEvent -InputObject ([Microsoft.Win32.SystemEvents]) -EventName SessionEnding -Action {
@@ -87,16 +101,19 @@ start_agent 'winSmallCoordinator' 'C:\data\winSmallCoordinator'
 
 Start-Sleep -Seconds 60
 
-$lastCleanup = Get-Date
+$last = Get-Date
+$lastCleanup = $last
 try {
   while ($true) {
-    $res = check_action
-    if ($res -eq -1) { break }
-    if (((Get-Date) - $lastCleanup).TotalHours -ge 1) {
-      $lastCleanup = Get-Date
+    $now = Get-Date
+    if (-not (check_action $last $now)) { break }
+    $last = $now
+    check_timers
+    if (($now - $lastCleanup).TotalHours -ge 1) {
+      $lastCleanup = $now
       & $cleanup
     }
-    Start-Sleep -Seconds ($res * 60)
+    Start-Sleep -Seconds 60
   }
 } catch { #any crash anywhere makes it all stop
   send 'winSmallCoordinator' 'scheduler_failed'
