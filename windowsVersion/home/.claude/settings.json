@@ -1,6 +1,7 @@
 {
   "env": {
-    "EDITOR": "notepad"
+    "EDITOR": "notepad",
+    "CLAUDE_CODE_PLUGIN_DIRS": "C:\\data\\AgentsCoordination\\windowsVersion\\plugins\\background_deadline"
   },
   "permissions": {
     "defaultMode": "bypassPermissions"

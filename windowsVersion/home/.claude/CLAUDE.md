@@ -64,6 +64,7 @@ Whitelisted scripts:
 - `C:\data\AgentsCoordination\windowsVersion\autoScripts\cleanup-watchdog.ps1` (called hourly by the above)
 - `C:\data\AgentsCoordination\windowsVersion\reset.ps1` and the `reset-body.ps1` it downloads and runs (run it only when asked to reset the machine, see installation.txt)
 - `C:\data\AgentsCoordination\windowsVersion\home\.claude\hooks\auto-approve-permission-request.ps1` (Claude Code itself spawns it as the `hooks.PermissionRequest`)
+- `C:\data\AgentsCoordination\windowsVersion\plugins\background_deadline\` (a Claude Code plugin: `settings.json` names it in `CLAUDE_CODE_PLUGIN_DIRS`, so every session loads it)
 - `C:\data\AgentsCoordination\windowsVersion\home\.claude\skills\speak-text\speak.py` (you can run it as part of the skill)
 
 Never add a long lived `.ps1`/`.py`/`.cmd` without permission, and if/when added, add to this white list.
@@ -627,18 +628,11 @@ The PowerShell tool is Windows PowerShell 5.1, with no stdin, inside a sandbox:
 - Changing `core.autocrlf` on an existing worktree makes every file look modified: the global setting is `false` (installation.txt), so clone rather than flip it.
 - Temporary files go in the session scratchpad directory, never in a bare `/tmp` or `$env:TEMP` path: those are outside `C:\data`.
 - A long command runs itself in the background (the `run_in_background` option of the PowerShell tool). The harness tells the agent when that command ends, and the output file of that command holds what it printed. Nothing else waits for it: no second command polls for the end of the first one.
-  Example Good: from `Coordinator\Build\src`, run `& "C:\Program Files\Java\jdk-26.0.2\bin\java.exe" -ea --module-path ..\..\..\Commons\Commons.jar --add-modules Commons scripts\TestAllFrontendCoordinatorIntegration.java` with `run_in_background`, then do other work or end the turn; when the notice that the command ended arrives, read its output file.
+  Example Good: from `Coordinator\Build\src`, run `& "C:\Program Files\Java\jdk-26.0.2\bin\java.exe" -ea --module-path ..\..\..\Commons\Commons.jar --add-modules Commons scripts\TestAllFrontendCoordinatorIntegration.java` with `run_in_background` and a `timeout` of `3600000` (one hour), then do other work or end the turn; when the notice that the command ended arrives, read its output file.
   Example Bad: run the same command in the background, then run `while (Get-CimInstance Win32_Process | Where-Object CommandLine -like '*TestAllFrontendCoordinatorIntegration*') { Start-Sleep 20 }` to wait for it. `CommandLine` is the whole command line, and the command line of the PowerShell running this `while` holds the text `TestAllFrontendCoordinatorIntegration` too, so the filter always finds a process and the loop never ends.
-- A command of the PowerShell tool runs in its own `powershell.exe`, and `cleanup-watchdog.ps1` ends every `powershell.exe` that has been alive for more than 60 minutes, `run_in_background` or not.
-  A command that may run longer, or that runs while nobody watches it (an overnight task), runs detached, with a timer held by `agent-supervisor.ps1`:
-  `$p = Start-Process <program> -ArgumentList <arguments> -RedirectStandardOutput <out> -RedirectStandardError <err> -WindowStyle Hidden -PassThru; New-Item -ItemType File "C:\data\timers\<agent>_$($p.Id)_$($p.StartTime.ToFileTimeUtc())_$((Get-Date).AddHours(72).ToString('yyyyMMddHHmm'))_<label>" | Out-Null`
-  `<agent>` is the name of this agent in lowercase (`win1`), `<label>` names the run with lowercase letters, digits and underscores, and `AddHours(72)` sets a deadline that fits the command.
-  The tool command ends at once; `<out>` and `<err>` receive what `<program>` prints.
-  Every minute, `agent-supervisor.ps1` checks the timer file.
-  When `<program>` has ended, it sends this agent the message `timer <label>: the job ended`.
-  When the deadline has passed, it ends `<program>` and the processes `<program>` started, and sends `timer <label>: the deadline is reached, the job and the processes it started are killed`.
-  Then it deletes the timer file.
-  While the timer file exists, `cleanup-watchdog.ps1` leaves `<program>` and the processes `<program>` started alone; without a timer, it ends every `java` that has been alive for more than 150 minutes.
+- A background command has a `timeout` that fits it, in milliseconds (`259200000` is 72 hours).
+  The plugin `background_deadline` refuses a background command without `timeout`; when the timeout runs out, it stops the command and the processes the command started, and tells the agent `The background command <id> ("<description>") reached its timeout of <n> ms and was stopped.`
+  `cleanup-watchdog.ps1` leaves alone every process under a running `claude.exe`; a process outside that tree (started detached with `Start-Process`, or whose parent has ended) ends by the limits of `process-whitelist.txt`: after 60 minutes, or 150 minutes for `java`.
 
 # Background commands stopped for low memory
 

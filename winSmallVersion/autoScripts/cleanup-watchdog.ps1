@@ -11,23 +11,17 @@ $limits = @{}
 Get-Content $whitelistFile | ForEach-Object { $_.Trim() } | Where-Object { $_ -and -not $_.StartsWith('#') } | ForEach-Object {
   if ($_ -match '^(.*\S)\s+(\d+)$') { $limits[$Matches[1]] = [int]$Matches[2] } else { $limits[$_] = [double]::PositiveInfinity }
 }
-$procs = @(Get-CimInstance Win32_Process)
-$timed = @{}
-foreach ($timer in Get-ChildItem 'C:\data\timers' -File) {
-  $id, $start = ($timer.Name -split '_')[1, 2]
-  $proc = Get-Process -Id $id -ErrorAction SilentlyContinue
-  if ($proc -and $proc.StartTime.ToFileTimeUtc() -eq [int64]$start) { $timed[[uint32]$id] = $proc.StartTime }
+$procs = @{}
+Get-CimInstance Win32_Process | ForEach-Object { $procs[$_.ProcessId] = $_ }
+function underClaude($p) {
+  $parent = $procs[$p.ParentProcessId]
+  if ($p.ParentProcessId -le 4 -or -not $parent -or $parent.CreationDate -gt $p.CreationDate) { return $false }
+  if ($parent.Name -eq 'claude.exe') { return $true }
+  underClaude $parent
 }
-do {
-  $count = $timed.Count
-  foreach ($p in $procs) {
-    $child = -not $timed.ContainsKey($p.ProcessId) -and $timed.ContainsKey($p.ParentProcessId) -and $p.CreationDate -ge $timed[$p.ParentProcessId]
-    if ($child) { $timed[$p.ProcessId] = $p.CreationDate }
-  }
-} while ($timed.Count -gt $count)
 $killed = 0
-foreach ($p in $procs) {
-  if ($p.ProcessId -le 4 -or $p.ProcessId -eq $PID -or -not $p.CreationDate -or $timed.ContainsKey($p.ProcessId)) { continue }
+foreach ($p in $procs.Values) {
+  if ($p.ProcessId -le 4 -or $p.ProcessId -eq $PID -or -not $p.CreationDate -or (underClaude $p)) { continue }
   $minutes = $limits[[IO.Path]::GetFileNameWithoutExtension($p.Name)]
   if (-not $minutes) { $minutes = 60 }
   if (((Get-Date) - $p.CreationDate).TotalMinutes -lt $minutes) { continue }
