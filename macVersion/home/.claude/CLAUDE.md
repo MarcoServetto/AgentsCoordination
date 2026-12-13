@@ -59,6 +59,7 @@ Whitelisted scripts:
 - `/Users/Shared/data/AgentsCoordination/macVersion/autoScripts/cleanup-watchdog.sh` (called hourly by the above)
 - `/Users/Shared/data/AgentsCoordination/macVersion/reset.sh` and the `reset-body.sh` it downloads and runs (run it only when asked to reset the machine, see installation.txt)
 - `/Users/Shared/data/AgentsCoordination/macVersion/home/.claude/hooks/auto-approve-permission-request.sh` (Claude Code itself spawns it as the `hooks.PermissionRequest`)
+- `/Users/Shared/data/AgentsCoordination/macVersion/plugins/background_deadline/` (a Claude Code plugin: `settings.json` names it in `CLAUDE_CODE_PLUGIN_DIRS`, so every session loads it)
 Never add a long lived `.sh`/`.py` without permission, and if/when added, add to this white list.
 Of course you can make short lived scripts to run them during your normal tasks, just make sure to clean them up later and leave no trace they ever existed. 
 
@@ -617,10 +618,14 @@ The Bash tool is zsh, the login shell of servetto, with no stdin, and each call 
 - Changing `core.autocrlf` on an existing worktree makes every file look modified: the global setting is `false` (installation.txt), so clone rather than flip it.
 - Temporary files go in the session scratchpad directory, never in a bare `/tmp` path: it is outside `/Users/Shared/data`.
 - A long command runs itself in the background (the `run_in_background` option of the Bash tool). The harness tells the agent when that command ends, and the output file of that command holds what it printed. Nothing else waits for it: no second command polls for the end of the first one.
-  Example Good: from `Coordinator/Build/src`, run `/opt/jdk-26.0.2.jdk/Contents/Home/bin/java -ea --module-path ../../../Commons/Commons.jar --add-modules Commons scripts/TestAllFrontendCoordinatorIntegration.java` with `run_in_background`, then do other work or end the turn; when the notice that the command ended arrives, read its output file.
+  Example Good: from `Coordinator/Build/src`, run `/opt/jdk-26.0.2.jdk/Contents/Home/bin/java -ea --module-path ../../../Commons/Commons.jar --add-modules Commons scripts/TestAllFrontendCoordinatorIntegration.java` with `run_in_background` and a `timeout` of `3600000` (one hour), then do other work or end the turn; when the notice that the command ended arrives, read its output file.
   Example Bad: run the same command in the background, then run `until [ -z "$(pgrep -f TestAllFrontendCoordinatorIntegration)" ]; do sleep 20; done` to wait for it. `pgrep -f` matches whole command lines, and the command line of the bash running this `until` holds the text `TestAllFrontendCoordinatorIntegration` too, so `pgrep -f` always finds a process and the loop never ends.
-- A long command that runs while nobody watches it (an overnight task, a run left in the background) gets a deadline that fits that command: `timeout 40m <command>` ends `<command>` after 40 minutes.
-  `cleanup-watchdog.sh` ends every `java` that has been alive for more than 150 minutes, whatever the deadline.
+- A background command has a `timeout` that fits it, in milliseconds, at most `2147483647` (`259200000` is 72 hours).
+  The plugin `background_deadline` refuses a background command without such a `timeout`.
+  When the timeout of a background command runs out, the plugin stops the command and the processes still under the command, and tells the agent `The background command <id> ("<description>") reached its timeout of <n> ms and was stopped.`
+  A foreground command that reaches its `timeout` is stopped too: Claude Code moves the command to the background at its timeout, and the plugin stops it there.
+  `cleanup-watchdog.sh` leaves alone the 'claude tree': every process whose chain of parents reaches a running `claude`.
+  A process leaves the claude tree when its parent ends; outside the claude tree, the hourly sweep kills a process once it is older than the limit `process-whitelist.txt` gives its name: 60 minutes for a name not listed, 150 minutes for `java`, never for a name listed without minutes.
 
 # Background commands stopped for low memory
 

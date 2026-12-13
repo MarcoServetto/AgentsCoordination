@@ -1,6 +1,7 @@
 {
   "env": {
-    "EDITOR": "nano"
+    "EDITOR": "nano",
+    "CLAUDE_CODE_PLUGIN_DIRS": "/Users/Shared/data/AgentsCoordination/macVersion/plugins/background_deadline"
   },
   "permissions": {
     "defaultMode": "bypassPermissions"

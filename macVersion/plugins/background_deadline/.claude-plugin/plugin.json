@@ -1,0 +1,6 @@
+{
+  "name": "background_deadline",
+  "version": "0.1.0",
+  "description": "A background command needs a timeout; when the timeout runs out the command is stopped and the session is told",
+  "types": "./types/state.d.ts"
+}
