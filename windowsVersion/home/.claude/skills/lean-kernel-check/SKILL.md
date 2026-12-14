@@ -16,13 +16,13 @@ The tools are in `C:\data\tools`, built for the Lean version in the `lean-toolch
 - `C:\data\tools\nanoda_lib\target\release\nanoda_bin.exe` (nanoda, independent of the Lean version)
 
 lean4export and lean4lean read `.olean` files, which only the same Lean version reads.
-When the `lean-toolchain` of the project names another version, check out the matching tag of lean4export and the matching commit of lean4lean, and run `lake build` in `lean4export` and `lake build lean4lean` in `lean4lean`.
-Rust is installed through rustup: `%USERPROFILE%\.cargo\bin\cargo.exe build --release` in `nanoda_lib` builds nanoda.
+When the `lean-toolchain` of the project names another version, check out the matching tag of lean4export and the matching commit of lean4lean, and run `lake build` in `lean4export` and `lake build lean4lean` in `lean4lean`, each from the PowerShell tool with `run_in_background` and a `timeout` of `3600000`.
+Rust is installed through rustup: `%USERPROFILE%\.cargo\bin\cargo.exe build --release` in `nanoda_lib` builds nanoda, from the PowerShell tool with `run_in_background` and a `timeout` of `3600000`.
 
 ## Steps
 
 `<Root>` is the root module of the project (the `lean_lib` of `lakefile.toml`), `<s>` is the session scratchpad.
-Run every command from the project folder.
+Run every command from the project folder, from the PowerShell tool with `run_in_background` and a `timeout` of `3600000`.
 The export goes through `cmd /c` redirection: a PowerShell pipe re-encodes the bytes of a native command, and the export holds non-ASCII names.
 
 1. `& "$env:USERPROFILE\.elan\bin\lake.exe" build`
