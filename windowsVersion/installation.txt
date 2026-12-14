@@ -74,6 +74,6 @@ Actions:
     git -C C:\data\funnelling remote add upstream https://github.com/csgordon/funnelling
   Every reset:
     & C:\data\AgentsCoordination\windowsVersion\reset.ps1 (from the PowerShell tool: with `run_in_background` and a `timeout` of `3600000`)
-    A reset that ends without printing `rebooting` can leave every agent without the plugin `background_deadline`: report its error to the user.
+    A reset whose output holds `deleting C:\data\AgentsCoordination` and not `rebooting` has unloaded the plugin `background_deadline` in every agent: report its error to the user.
     When `C:\data\AgentsCoordination\windowsVersion\autoScripts\agent-supervisor.ps1` is missing, delete what is left of `C:\data\AgentsCoordination` and run the two `AgentsCoordination` lines of `Once:`.
     Once that file is there, run `Restart-Computer -Force`, so that every agent starts again with the plugin; while that file is missing, a reboot starts no agent.
