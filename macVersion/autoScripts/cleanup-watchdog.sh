@@ -8,7 +8,7 @@ mkdir -p "$(dirname "$log")"
 lines=()
 logLine() { lines+=("[$(date '+%Y-%m-%d %H:%M:%S')] $1"); }
 
-underClaude=" $(ps -e -o pid=,ppid=,comm= | awk '{ p[$1] = $2; c[$1] = $3; sub(/.*\//, "", c[$1]) } END { for (i in p) { for (q = p[i]; q > 1; q = p[q]) { if (c[q] == "claude") { printf "%s ", i; break } } } }') "
+underClaude=" $(ps -e -o pid=,ppid=,comm= | awk '{ p[$1] = $2; c[$1] = $3; sub(/.*\//, "", c[$1]) } END { for (i in p) { for (q = p[i]; q > 1; q = p[q]) { if (tolower(c[q]) == "claude") { printf "%s ", i; break } } } }') "
 killed=0
 while IFS=$'\t' read -r pid age exe; do
   [ "$pid" = "$$" ] && continue

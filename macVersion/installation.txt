@@ -52,4 +52,4 @@ Actions:
     git clone https://github.com/MarcoServetto/AgentsCoordination /Users/Shared/data/AgentsCoordination
     git -C /Users/Shared/data/AgentsCoordination remote add fork https://github.com/marcoautomation2/AgentsCoordination
   Every reset:
-    /Users/Shared/data/AgentsCoordination/macVersion/reset.sh
+    /Users/Shared/data/AgentsCoordination/macVersion/reset.sh (from the Bash tool: with `run_in_background` and a `timeout` of `3600000`)

@@ -185,7 +185,7 @@ Then align the folders Claude reads with the last version of AgentsCoordination 
 - Step 3: if the first elements of the pairs of Step 2 are clearly just richer than the second elements, align each second element with its first element without asking. Do not report this alignment.
 - Step 4: write a numbered bullet point list of what you propose to do with each difference that Step 3 leaves, and wait for the user to give instructions; beyond Step 3, do not act, just monitor.
 
-A bare `scheduler_failed` message means the polling loop of `agent-supervisor.sh` has died: nothing in `scheduledTasks.txt` fires again until the next logon. Assume the user is asleep or away: investigate what needs fixing, apply whatever temporary fix gets it running again, restart `agent-supervisor.sh` yourself, and report to the user only afterward.
+A bare `scheduler_failed` message means the polling loop of `agent-supervisor.sh` has died: nothing in `scheduledTasks.txt` fires again until the next logon. Assume the user is asleep or away: investigate what needs fixing, apply whatever temporary fix gets it running again, restart `agent-supervisor.sh` yourself with `launchctl kickstart -k gui/$(id -u)/com.claude.agent-supervisor` (so launchd is its parent, as at logon, and the plugin `background_deadline` does not stop it), and report to the user only afterward.
 
 # Remote
 
@@ -613,6 +613,7 @@ The Bash tool is zsh, the login shell of servetto, with no stdin, and each call 
   Write file content with the Write tool, not from the text of a command; a command testing such rewriting reads its text from a file written that way.
 - Ask `gh` for `--json` and parse with `jq` or `python3 -c`.
 - The agents run inside the logged-in session of servetto (agent-supervisor.sh is a launch agent of that session), so GUI programs started from Bash open on the display.
+  A GUI program started from Bash is stopped with its command at the `timeout` of that command: start it in the background with a `timeout` that covers its use.
 - `/bin/bash` is bash 3.2: a script for it uses no associative arrays (`declare -A`), no `mapfile` and no `${x,,}`.
 - The command line tools are the ones of macOS (BSD), not GNU: `sed -i ''`, `stat -f`, `date -j -f`, `ps -o etime`, `df -g`.
 - Changing `core.autocrlf` on an existing worktree makes every file look modified: the global setting is `false` (installation.txt), so clone rather than flip it.

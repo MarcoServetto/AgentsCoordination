@@ -7,6 +7,8 @@ const deadlines = atom({ plugin: 'background_deadline', key: 'deadlines' } as co
   shape: 'deadlines-1',
 })
 
+let check: any
+
 async function stop($: any, d: Deadline) {
   const stopped = await $.tool.call({ tool: 'TaskStop', task_id: d.taskId })
   if (stopped.deny !== undefined || stopped.isError) { return }
@@ -15,10 +17,15 @@ async function stop($: any, d: Deadline) {
 
 async function sweep($: any) {
   const now = await $.clock.now()
-  const due = (await read($, deadlines)).filter(d => d.at <= now)
-  if (due.length === 0) { return }
-  await update($, deadlines, list => list.filter(d => d.at > now))
-  for (const d of due) { await stop($, d) }
+  if (!(await read($, deadlines)).some(d => d.at <= now)) { return }
+  let due: Deadline[] = []
+  await update($, deadlines, list => { due = list.filter(d => d.at <= now); return list.filter(d => d.at > now) })
+  for (const d of due) { await stop($, d).catch(() => undefined) }
+}
+
+function sweeping($: any) {
+  check?.cancel()
+  check = $.clock.every(1000, () => sweep($))
 }
 
 async function deadlined($: any, e: any, next: any) {
@@ -39,13 +46,22 @@ function refused($: any, e: any, next: any) {
   return next.called ? next(e) : { deny: `${$.plugin.name}: its check of the command failed.` }
 }
 
-function sweeping($: any, e: any, next: any) {
-  $.clock.every(1000, () => sweep($))
+function started($: any, e: any, next: any) {
+  sweeping($)
   return next(e)
+}
+
+async function swapped($: any, e: any, next: any) {
+  const kept = await read($, deadlines)
+  const loaded = await next(e)
+  await update($, deadlines, list => [...list, ...kept.filter(k => !list.some(d => d.taskId === k.taskId))])
+  sweeping($)
+  return loaded
 }
 
 export const register: Register = on => {
   on('tool.call', { tool: 'PowerShell' }, deadlined).catch(refused)
   on('tool.call', { tool: 'Bash' }, deadlined).catch(refused)
-  on('session.start', sweeping)
+  on('session.start', started)
+  on('session.load', swapped)
 }
