@@ -228,7 +228,7 @@ The Java scripts:
 From `Coordinator/Build/src` you can run the following (note, no arguments)
 (new java do not need a separate compile step)
   /opt/jdk-26.0.2/bin/java -ea --module-path ../../../Commons/Commons.jar --add-modules Commons scripts/<Name>.java
-Each script runs from the Bash tool with a `timeout`: `600000` for the Fast ones; in the background, `3600000` for TestAllFrontendCoordinatorIntegration.java and `7200000` for TestFuzz.java.
+Each script runs from the Bash tool in the background with a `timeout` of `3600000`, `7200000` for TestFuzz.java; a Fast one may run in the foreground with a `timeout` of `600000`.
 `Coordinator/Build` is the build tool for all the repos, written in Java and
 compiled by nothing but this source launcher; `Build/src/resources` is also
 compiled into Coordinator's tests, which read paths from it.
