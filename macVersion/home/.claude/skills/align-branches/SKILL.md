@@ -5,7 +5,7 @@ description: Reset a fearlessBranch working copy to upstream. Use at the start o
 
 # Aligning a working copy to upstream
 
-Run this from the workspace whose repos are to be aligned, for example
+Run this from the workspace whose repos are to be aligned, from the Bash tool with a `timeout` of `600000`, for example
 
 ```bash
 cd /Users/Shared/data/fearlessBranch1
