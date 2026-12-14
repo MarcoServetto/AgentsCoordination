@@ -3,8 +3,8 @@ $scheduleFile = Join-Path $PSScriptRoot 'scheduledTasks.txt'
 $cleanup = Join-Path $PSScriptRoot 'cleanup-watchdog.ps1'
 $sessDir = Join-Path $env:USERPROFILE '.claude\sessions'
 
-function send($agentName, $msg) {
-  $live = Get-ChildItem -LiteralPath $sessDir -Filter '*.json' | ForEach-Object {
+function live($agentName) {
+  Get-ChildItem -LiteralPath $sessDir -Filter '*.json' -ErrorAction SilentlyContinue | ForEach-Object {
     $info = Get-Content -LiteralPath $_.FullName -Raw | ConvertFrom-Json
     if (-not $info.messagingSocketPath) { return }
     if (-not $info.procStart) { return }
@@ -12,8 +12,11 @@ function send($agentName, $msg) {
     if (-not $proc) { return }
     if ($proc.StartTime.ToFileTimeUtc() -ne [int64]$info.procStart) { return }
     $info
-  }
-  $match = @($live | Where-Object { $_.name -eq $agentName })
+  } | Where-Object { $_.name -eq $agentName }
+}
+
+function send($agentName, $msg) {
+  $match = @(live $agentName)
   if ($match.Count -ne 1) { throw "expected exactly one live session named '$agentName', found $($match.Count)" }
   $target = $match[0]
   $keyFile = Get-ChildItem -LiteralPath $sessDir -Filter "$($target.pid).*.key" | Select-Object -First 1
@@ -43,6 +46,7 @@ function clearSession($agentName) {
 }
 
 function start_agent($agentName, $workDir) {
+  if (@(live $agentName).Count -gt 0) { return }
   Remove-Item -LiteralPath (Join-Path $workDir '.claude\scheduled_tasks.lock') -Force -ErrorAction SilentlyContinue
   clearSession $agentName
   Start-Process -FilePath 'claude' -ArgumentList "--remote-control $agentName -n $agentName --continue" -WorkingDirectory $workDir -WindowStyle Hidden
