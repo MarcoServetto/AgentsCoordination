@@ -54,3 +54,4 @@ Actions:
     git -C /Users/Shared/data/AgentsCoordination remote add fork https://github.com/marcoautomation2/AgentsCoordination
   Every reset:
     /Users/Shared/data/AgentsCoordination/macVersion/reset.sh (from the Bash tool: with `run_in_background` and a `timeout` of `3600000`)
+    A reset that ends without printing `rebooting` has deleted the plugin folder of every agent: report its error to the user, then run `sudo shutdown -r now`, so that every agent starts again with the plugin `background_deadline`.
