@@ -632,7 +632,8 @@ The PowerShell tool is Windows PowerShell 5.1, with no stdin, inside a sandbox:
   The plugin `background_deadline` refuses a background command without a `timeout`, and any command whose `timeout` is not a whole number from 1 to 2147483647.
   When the timeout of a background command runs out, the plugin stops the command and the processes still under the command, and tells the main session `The background command <id> ("<description>") reached its timeout of <n> ms and was stopped.`
   A foreground command is stopped at its `timeout` too (`120000` when the call names none): Claude Code moves the command to the background at its `timeout`, or at `600000` when the `timeout` is longer, and the plugin stops it at its `timeout`.
-  A GUI program run as the command itself is stopped with that command at its `timeout`: start it in the background with a `timeout` that covers its use.
+  A GUI program run as the command itself is stopped with that command at its `timeout`: start it in the background with a `timeout` that covers its use, as `& <program> <arguments> | Out-Default`.
+  Without the pipe, PowerShell does not wait for a program built as a Windows GUI program (`eclipse.exe`, `javaw.exe`): the command ends at once, and the program leaves the claude tree.
   `cleanup-watchdog.ps1` leaves alone the 'claude tree': every process whose chain of parents reaches a running `claude.exe`.
   A process leaves the claude tree when `claude.exe`, or a process between `claude.exe` and that process, ends; outside the claude tree, the hourly sweep kills a process once it is older than the limit `process-whitelist.txt` gives its name: 60 minutes for a name not listed, 150 minutes for `java`, never for a name listed without minutes.
 
