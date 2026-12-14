@@ -188,7 +188,7 @@ Then align the folders Claude reads with the last version of AgentsCoordination 
 - Step 3: if the first elements of the pairs of Step 2 are clearly just richer than the second elements, align each second element with its first element without asking. Do not report this alignment.
 - Step 4: write a numbered bullet point list of what you propose to do with each difference that Step 3 leaves, and wait for the user to give instructions; beyond Step 3, do not act, just monitor.
 
-A bare `scheduler_failed` message means the polling loop of `agent-supervisor.sh` has died: nothing in `scheduledTasks.txt` fires again until the next logon. Assume the user is asleep or away: investigate what needs fixing, apply whatever temporary fix gets it running again, restart `agent-supervisor.sh` yourself with `systemd-run --user --collect -p KillMode=process /data/AgentsCoordination/linuxVersion/autoScripts/agent-supervisor.sh` (so `systemd --user` starts it outside the session and outside the memory limit of `command_scope.sh`, as at logon, and the plugin `background_deadline` does not stop it), and report to the user only afterward.
+A bare `scheduler_failed` message means the polling loop of `agent-supervisor.sh` has died: nothing in `scheduledTasks.txt` fires again until the next logon. Assume the user is asleep or away: investigate what needs fixing, apply whatever temporary fix gets it running again, restart `agent-supervisor.sh` yourself with `systemd-run --user --collect -p KillMode=process /data/AgentsCoordination/linuxVersion/autoScripts/agent-supervisor.sh` (so `systemd --user` starts it outside the memory limit of `command_scope.sh`, as at logon, and the plugin `background_deadline` does not stop it), and report to the user only afterward.
 
 # Remote
 
@@ -619,7 +619,7 @@ The Bash tool is bash, with no stdin, and each call starts in the session's work
   Write file content with the Write tool, not from the text of a command; a command testing such rewriting reads its text from a file written that way.
 - Ask `gh` for `--json` and parse with `jq` or `python3 -c`.
 - The desktop session is GNOME on Wayland: `DISPLAY`, `WAYLAND_DISPLAY` and `XDG_RUNTIME_DIR` are set in every agent session, so GUI programs started from Bash open on the display.
-  A GUI program started from Bash is stopped with its command at the `timeout` of that command: start it in the background with a `timeout` that covers its use.
+  A GUI program run as the command itself is stopped with that command at its `timeout`: start it in the background with a `timeout` that covers its use.
 - Changing `core.autocrlf` on an existing worktree makes every file look modified: the global setting is `false` (installation.txt), so clone rather than flip it.
 - Temporary files go in the session scratchpad directory, never in a bare `/tmp` path: it is outside `/data`.
 - A long command runs itself in the background (the `run_in_background` option of the Bash tool). The harness tells the agent when that command ends, and the output file of that command holds what it printed. Nothing else waits for it: no second command polls for the end of the first one.

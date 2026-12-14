@@ -613,7 +613,7 @@ The Bash tool is zsh, the login shell of servetto, with no stdin, and each call 
   Write file content with the Write tool, not from the text of a command; a command testing such rewriting reads its text from a file written that way.
 - Ask `gh` for `--json` and parse with `jq` or `python3 -c`.
 - The agents run inside the logged-in session of servetto (agent-supervisor.sh is a launch agent of that session), so GUI programs started from Bash open on the display.
-  A GUI program started from Bash is stopped with its command at the `timeout` of that command: start it in the background with a `timeout` that covers its use.
+  A GUI program run as the command itself is stopped with that command at its `timeout`: start it in the background with a `timeout` that covers its use.
 - `/bin/bash` is bash 3.2: a script for it uses no associative arrays (`declare -A`), no `mapfile` and no `${x,,}`.
 - The command line tools are the ones of macOS (BSD), not GNU: `sed -i ''`, `stat -f`, `date -j -f`, `ps -o etime`, `df -g`.
 - Changing `core.autocrlf` on an existing worktree makes every file look modified: the global setting is `false` (installation.txt), so clone rather than flip it.
