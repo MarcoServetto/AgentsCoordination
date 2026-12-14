@@ -225,6 +225,7 @@ The Java scripts:
 From `Coordinator/Build/src` you can run the following (note, no arguments)
 (new java do not need a separate compile step)
   /opt/jdk-26.0.2.jdk/Contents/Home/bin/java -ea --module-path ../../../Commons/Commons.jar --add-modules Commons scripts/<Name>.java
+Each script runs from the Bash tool with a `timeout`: `600000` for the Fast ones; in the background, `3600000` for TestAllFrontendCoordinatorIntegration.java and `7200000` for TestFuzz.java.
 `Coordinator/Build` is the build tool for all the repos, written in Java and
 compiled by nothing but this source launcher; `Build/src/resources` is also
 compiled into Coordinator's tests, which read paths from it.
@@ -626,7 +627,7 @@ The Bash tool is zsh, the login shell of servetto, with no stdin, and each call 
   When the timeout of a background command runs out, the plugin stops the command and the processes still under the command, and tells the main session `The background command <id> ("<description>") reached its timeout of <n> ms and was stopped.`
   A foreground command is stopped at its `timeout` too (`120000` when the call names none): Claude Code moves the command to the background at its `timeout`, or at `600000` when the `timeout` is longer, and the plugin stops it at its `timeout`.
   `cleanup-watchdog.sh` leaves alone the 'claude tree': every process whose chain of parents reaches a running `claude`.
-  A process leaves the claude tree when `claude`, or a process between `claude` and that process, ends; outside the claude tree, the hourly sweep kills a process once it is older than the limit `process-whitelist.txt` gives its name: 60 minutes for a name not listed, 150 minutes for `java`, never for a name listed without minutes.
+  A process leaves the claude tree when `claude`, or a process between `claude` and that process, ends; outside the claude tree and outside the programs of macOS itself (see `process-whitelist.txt`), the hourly sweep kills a process once it is older than the limit `process-whitelist.txt` gives its name: 60 minutes for a name not listed, 150 minutes for `java`, never for a name listed without minutes.
 
 # Background commands stopped for low memory
 
