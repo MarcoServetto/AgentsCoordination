@@ -50,7 +50,7 @@ Fearless guide and game to teach fearless.
 
 # Fearless paper
 
-`C:\data\fearlessPaper\` is the paper formalizing Fearless, a git repository; build it with `latexmk -pdf --shell-escape -interaction=nonstopmode main.tex`.
+`C:\data\fearlessPaper\` is the paper formalizing Fearless, a git repository; build it with `latexmk -pdf --shell-escape -interaction=nonstopmode main.tex`, from the PowerShell tool with a `timeout` of `1800000`.
 Its type system and `Frontend\FearlessFrontend\src\typeSystem` describe the same language: a bug found in one is checked in the other.
 
 # Scripts
