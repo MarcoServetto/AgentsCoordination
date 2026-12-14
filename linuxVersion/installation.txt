@@ -129,4 +129,6 @@ Actions:
     git -C /data/AgentsCoordination remote add fork https://github.com/marcoautomation2/AgentsCoordination
   Every reset:
     /data/AgentsCoordination/linuxVersion/reset.sh (from the Bash tool: with `run_in_background` and a `timeout` of `3600000`)
-    A reset that ends without printing `rebooting` has deleted the plugin folder of every agent: report its error to the user, then run `sudo systemctl reboot`, so that every agent starts again with the plugin `background_deadline`.
+    A reset that ends without printing `rebooting` can leave every agent without the plugin `background_deadline`: report its error to the user.
+    When `/data/AgentsCoordination/linuxVersion/autoScripts/agent-supervisor.sh` is missing, delete what is left of `/data/AgentsCoordination` and run the two `AgentsCoordination` lines of `Once:`.
+    Once that file is there, run `sudo systemctl reboot`, so that every agent starts again with the plugin; while that file is missing, a reboot starts no agent.
