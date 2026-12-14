@@ -112,6 +112,7 @@ plain text form: [keyring] display-name=login lock-on-idle=false lock-after=fals
 encrypted keyring, and a locked one puts an unlock prompt on a screen nobody watches.
 
 Needed Tools, each at its default install path; only install if not present.
+Each command of this list runs from the Bash tool with a `timeout` of `1800000`.
   sudo apt-get install git gh jq curl tmux fakeroot
   sudo apt-get install poppler-utils (pdftoppm: lets the Read tool render PDF pages)
   sudo apt-get install cargo (the Rust toolchain, cargo and rustc)

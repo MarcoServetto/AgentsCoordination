@@ -27,6 +27,7 @@ TightVNC: winget install GlavSoft.TightVNC (scope machine), only the server, as 
   Set-NetFirewallRule -DisplayName TightVNC -RemoteAddress 100.64.0.0/10 (only Tailscale addresses); then Restart-Service tvnserver.
 
 Needed Tools, each at its default install path; only install if not present.
+Each command of this list runs from the PowerShell tool with a `timeout` of `1800000`.
   winget install Git.Git
   winget install GitHub.cli
   winget install Brave.Brave
@@ -35,7 +36,7 @@ Needed Tools, each at its default install path; only install if not present.
   winget install StrawberryPerl.StrawberryPerl (latexmk needs perl)
   winget install oschwartz10612.Poppler (pdftoppm: lets the Read tool render PDF pages)
   JDK 26 unpacked by hand at C:\Program Files\Java\jdk-26.0.2 (never installed: no winget, no installer), no JAVA_HOME
-  winget install Microsoft.VisualStudio.2022.BuildTools --override '--quiet --wait --norestart --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended' (with the C++ build tools: the linker of the msvc toolchain of Rust; from the PowerShell tool with a `timeout` of `1800000`)
+  winget install Microsoft.VisualStudio.2022.BuildTools --override '--quiet --wait --norestart --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended' (with the C++ build tools: the linker of the msvc toolchain of Rust)
   elan at %USERPROFILE%\.elan, from elan-init.exe of https://github.com/leanprover/elan/releases
   rustup at %USERPROFILE%\.cargo: rustup-init.exe -y --profile minimal --no-modify-path, from https://static.rust-lang.org/rustup/dist/x86_64-pc-windows-msvc/rustup-init.exe
   lean4export, lean4lean and nanoda_lib cloned and built in C:\data\tools, as the skill lean-kernel-check says
