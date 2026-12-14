@@ -235,6 +235,7 @@ The Java scripts:
 From `Coordinator/Build/src` you can run the following (note, no arguments)
 (new java do not need a separate compile step)
   & "C:\Program Files\Java\jdk-26.0.2\bin\java.exe" -ea --module-path ..\..\..\Commons\Commons.jar --add-modules Commons scripts\<Name>.java
+Each script runs from the PowerShell tool with a `timeout`: `600000` for the Fast ones; in the background, `3600000` for TestAllFrontendCoordinatorIntegration.java and `7200000` for TestFuzz.java.
 `Coordinator/Build` is the build tool for all the repos, written in Java and
 compiled by nothing but this source launcher; `Build/src/resources` is also
 compiled into Coordinator's tests, which read paths from it.
