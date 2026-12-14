@@ -188,7 +188,7 @@ Then align the folders Claude reads with the last version of AgentsCoordination 
 - Step 3: if the first elements of the pairs of Step 2 are clearly just richer than the second elements, align each second element with its first element without asking. Do not report this alignment.
 - Step 4: write a numbered bullet point list of what you propose to do with each difference that Step 3 leaves, and wait for the user to give instructions; beyond Step 3, do not act, just monitor.
 
-A bare `scheduler_failed` message means the polling loop of `agent-supervisor.sh` has died: nothing in `scheduledTasks.txt` fires again until the next logon. Assume the user is asleep or away: investigate what needs fixing, apply whatever temporary fix gets it running again, restart `agent-supervisor.sh` yourself, and report to the user only afterward.
+A bare `scheduler_failed` message means the polling loop of `agent-supervisor.sh` has died: nothing in `scheduledTasks.txt` fires again until the next logon. Assume the user is asleep or away: investigate what needs fixing, apply whatever temporary fix gets it running again, restart `agent-supervisor.sh` yourself with `setsid -f /data/AgentsCoordination/linuxVersion/autoScripts/agent-supervisor.sh < /dev/null > /dev/null 2>&1` (so `systemd --user` is its parent, as at logon, and the plugin `background_deadline` does not stop it), and report to the user only afterward.
 
 # Remote
 
@@ -619,17 +619,18 @@ The Bash tool is bash, with no stdin, and each call starts in the session's work
   Write file content with the Write tool, not from the text of a command; a command testing such rewriting reads its text from a file written that way.
 - Ask `gh` for `--json` and parse with `jq` or `python3 -c`.
 - The desktop session is GNOME on Wayland: `DISPLAY`, `WAYLAND_DISPLAY` and `XDG_RUNTIME_DIR` are set in every agent session, so GUI programs started from Bash open on the display.
+  A GUI program started from Bash is stopped with its command at the `timeout` of that command: start it in the background with a `timeout` that covers its use.
 - Changing `core.autocrlf` on an existing worktree makes every file look modified: the global setting is `false` (installation.txt), so clone rather than flip it.
 - Temporary files go in the session scratchpad directory, never in a bare `/tmp` path: it is outside `/data`.
 - A long command runs itself in the background (the `run_in_background` option of the Bash tool). The harness tells the agent when that command ends, and the output file of that command holds what it printed. Nothing else waits for it: no second command polls for the end of the first one.
   Example Good: from `Coordinator/Build/src`, run `/opt/jdk-26.0.2/bin/java -ea --module-path ../../../Commons/Commons.jar --add-modules Commons scripts/TestAllFrontendCoordinatorIntegration.java` with `run_in_background` and a `timeout` of `3600000` (one hour), then do other work or end the turn; when the notice that the command ended arrives, read its output file.
   Example Bad: run the same command in the background, then run `until [ -z "$(pgrep -f TestAllFrontendCoordinatorIntegration)" ]; do sleep 20; done` to wait for it. `pgrep -f` matches whole command lines, and the command line of the bash running this `until` holds the text `TestAllFrontendCoordinatorIntegration` too, so `pgrep -f` always finds a process and the loop never ends.
 - A background command has a `timeout` that fits it, in milliseconds, at most `2147483647` (`259200000` is 72 hours).
-  The plugin `background_deadline` refuses a background command without such a `timeout`.
-  When the timeout of a background command runs out, the plugin stops the command and the processes still under the command, and tells the agent `The background command <id> ("<description>") reached its timeout of <n> ms and was stopped.`
-  A foreground command that reaches its `timeout` is stopped too: Claude Code moves the command to the background at its timeout, and the plugin stops it there.
+  The plugin `background_deadline` refuses a background command without a `timeout`, and any command whose `timeout` is not a whole number from 1 to 2147483647.
+  When the timeout of a background command runs out, the plugin stops the command and the processes still under the command, and tells the main session `The background command <id> ("<description>") reached its timeout of <n> ms and was stopped.`
+  A foreground command is stopped at its `timeout` too (`120000` when the call names none): Claude Code moves the command to the background at its `timeout`, or at `600000` when the `timeout` is longer, and the plugin stops it at its `timeout`.
   `cleanup-watchdog.sh` leaves alone the 'claude tree': every process whose chain of parents reaches a running `claude`.
-  A process leaves the claude tree when a process in its chain of parents ends; outside the claude tree, the hourly sweep kills a process once it is older than the limit `process-whitelist.txt` gives its name: 60 minutes for a name not listed, 150 minutes for `java`, never for a name listed without minutes.
+  A process leaves the claude tree when `claude`, or a process between `claude` and that process, ends; outside the claude tree, the hourly sweep kills a process once it is older than the limit `process-whitelist.txt` gives its name: 60 minutes for a name not listed, 150 minutes for `java`, never for a name listed without minutes.
 
 # Background commands stopped for low memory
 

@@ -127,4 +127,4 @@ Actions:
     git clone https://github.com/MarcoServetto/AgentsCoordination /data/AgentsCoordination
     git -C /data/AgentsCoordination remote add fork https://github.com/marcoautomation2/AgentsCoordination
   Every reset:
-    /data/AgentsCoordination/linuxVersion/reset.sh
+    /data/AgentsCoordination/linuxVersion/reset.sh (from the Bash tool: with `run_in_background` and a `timeout` of `3600000`)

@@ -195,7 +195,7 @@ Then align the folders Claude reads with the last version of AgentsCoordination 
 - Step 3: if the first elements of the pairs of Step 2 are clearly just richer than the second elements, align each second element with its first element without asking. Do not report this alignment.
 - Step 4: write a numbered bullet point list of what you propose to do with each difference that Step 3 leaves, and wait for the user to give instructions; beyond Step 3, do not act, just monitor.
 
-A bare `scheduler_failed` message means the polling loop of `agent-supervisor.ps1` has died: nothing in `scheduledTasks.txt` fires again until the next logon. Assume the user is asleep or away: investigate what needs fixing, apply whatever temporary fix gets it running again, restart `agent-supervisor.ps1` yourself, and report to the user only afterward.
+A bare `scheduler_failed` message means the polling loop of `agent-supervisor.ps1` has died: nothing in `scheduledTasks.txt` fires again until the next logon. Assume the user is asleep or away: investigate what needs fixing, apply whatever temporary fix gets it running again, restart `agent-supervisor.ps1` yourself with `Start-ScheduledTask -TaskName ClaudeAgentSupervisor` (so the Task Scheduler starts it, as at logon, and the plugin `background_deadline` does not stop it), and report to the user only afterward.
 
 # Remote
 
@@ -631,11 +631,11 @@ The PowerShell tool is Windows PowerShell 5.1, with no stdin, inside a sandbox:
   Example Good: from `Coordinator\Build\src`, run `& "C:\Program Files\Java\jdk-26.0.2\bin\java.exe" -ea --module-path ..\..\..\Commons\Commons.jar --add-modules Commons scripts\TestAllFrontendCoordinatorIntegration.java` with `run_in_background` and a `timeout` of `3600000` (one hour), then do other work or end the turn; when the notice that the command ended arrives, read its output file.
   Example Bad: run the same command in the background, then run `while (Get-CimInstance Win32_Process | Where-Object CommandLine -like '*TestAllFrontendCoordinatorIntegration*') { Start-Sleep 20 }` to wait for it. `CommandLine` is the whole command line, and the command line of the PowerShell running this `while` holds the text `TestAllFrontendCoordinatorIntegration` too, so the filter always finds a process and the loop never ends.
 - A background command has a `timeout` that fits it, in milliseconds, at most `2147483647` (`259200000` is 72 hours).
-  The plugin `background_deadline` refuses a background command without such a `timeout`.
-  When the timeout of a background command runs out, the plugin stops the command and the processes still under the command, and tells the agent `The background command <id> ("<description>") reached its timeout of <n> ms and was stopped.`
-  A foreground command that reaches its `timeout` is stopped too: Claude Code moves the command to the background at its timeout, and the plugin stops it there.
+  The plugin `background_deadline` refuses a background command without a `timeout`, and any command whose `timeout` is not a whole number from 1 to 2147483647.
+  When the timeout of a background command runs out, the plugin stops the command and the processes still under the command, and tells the main session `The background command <id> ("<description>") reached its timeout of <n> ms and was stopped.`
+  A foreground command is stopped at its `timeout` too (`120000` when the call names none): Claude Code moves the command to the background at its `timeout`, or at `600000` when the `timeout` is longer, and the plugin stops it at its `timeout`.
   `cleanup-watchdog.ps1` leaves alone the 'claude tree': every process whose chain of parents reaches a running `claude.exe`.
-  A process leaves the claude tree when a process in its chain of parents ends; outside the claude tree, the hourly sweep kills a process once it is older than the limit `process-whitelist.txt` gives its name: 60 minutes for a name not listed, 150 minutes for `java`, never for a name listed without minutes.
+  A process leaves the claude tree when `claude.exe`, or a process between `claude.exe` and that process, ends; outside the claude tree, the hourly sweep kills a process once it is older than the limit `process-whitelist.txt` gives its name: 60 minutes for a name not listed, 150 minutes for `java`, never for a name listed without minutes.
 
 # Background commands stopped for low memory
 

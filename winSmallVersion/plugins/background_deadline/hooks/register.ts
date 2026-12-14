@@ -20,7 +20,7 @@ async function sweep($: any) {
   if (!(await read($, deadlines)).some(d => d.at <= now)) { return }
   let due: Deadline[] = []
   await update($, deadlines, list => { due = list.filter(d => d.at <= now); return list.filter(d => d.at > now) })
-  for (const d of due) { await stop($, d).catch(() => undefined) }
+  await Promise.all(due.map(d => stop($, d)))
 }
 
 function sweeping($: any) {
@@ -29,9 +29,9 @@ function sweeping($: any) {
 }
 
 async function deadlined($: any, e: any, next: any) {
-  const valid = Number.isInteger(e.timeout) && e.timeout > 0 && e.timeout <= 2147483647
-  if (e.run_in_background && !valid) {
-    return { deny: `${$.plugin.name}: a background command needs \`timeout\`, in milliseconds, from 1 to 2147483647; the command is stopped when the timeout runs out.` }
+  const valid = e.timeout === undefined ? !e.run_in_background : Number.isInteger(e.timeout) && e.timeout > 0 && e.timeout <= 2147483647
+  if (!valid) {
+    return { deny: `${$.plugin.name}: \`timeout\` is a whole number of milliseconds from 1 to 2147483647, and a background command needs one; the command is stopped when the timeout runs out.` }
   }
   const start = await $.clock.now()
   const { timeout = 120000, ...rest } = e
@@ -43,7 +43,7 @@ async function deadlined($: any, e: any, next: any) {
 }
 
 function refused($: any, e: any, next: any) {
-  return next.called ? next(e) : { deny: `${$.plugin.name}: its check of the command failed.` }
+  return next.called ? next(e) : { deny: `${$.plugin.name}: the plugin failed while checking the command, so the command did not run.` }
 }
 
 function started($: any, e: any, next: any) {

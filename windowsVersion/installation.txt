@@ -72,4 +72,4 @@ Actions:
     git clone https://github.com/marcoautomation2/funnelling C:\data\funnelling
     git -C C:\data\funnelling remote add upstream https://github.com/csgordon/funnelling
   Every reset:
-    & C:\data\AgentsCoordination\windowsVersion\reset.ps1
+    & C:\data\AgentsCoordination\windowsVersion\reset.ps1 (from the PowerShell tool: with `run_in_background` and a `timeout` of `3600000`)
