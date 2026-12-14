@@ -1,6 +1,7 @@
 vm.sh open returns when the desktop of the VM fills the screen, ready for input.
 Every vm.sh open starts the VM from its clean disk: what a run changes inside the VM is gone at the next open.
 vm.sh close returns when the VM is off.
+Every vm.sh call from the Bash tool has a `timeout` of `1800000`: the plugin `background_deadline` stops vm.sh at its `timeout`, and a vm.sh stopped halfway leaves the VM running or its clean disk half written.
 One VM is open at a time.
 In arch_sway and omarchy_hyprland, Caps Lock is the Super key: Caps+Return opens a terminal, Caps+drag moves a window, Caps+T floats it on omarchy_hyprland.
 A test on a VM gets /data/pilotio as the filesIOFolder argument of TestAgentTools.

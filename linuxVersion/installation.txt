@@ -26,7 +26,7 @@ The desk of this machine has a fixed shape, the one the agentTools tests are rec
     gsettings set org.gnome.mutter center-new-windows true
 The 12 VMs are defined in /etc/libvirt/qemu.
 Each VM <vm> has a clean disk /data/vms/disks/<vm>.qcow2 and runs on its run disk /data/vms/runs/<vm>.qcow2, the disk of its definition: a qcow2 layer over the clean disk, holding only what changes while the VM runs.
-A change to the setup of a VM <vm> is vm.sh open <vm>, the change, vm.sh close <vm> and vm.sh keep <vm>.
+A change to the setup of a VM <vm> is vm.sh open <vm>, the change, vm.sh close <vm> and vm.sh keep <vm>, each from the Bash tool with a `timeout` of `1800000`.
 The clean disk of each VM holds no file of Fearless outside /data/pilotio; each VM logs its user in by itself, answers qemu-guest-agent and mounts /data/pilotio, and its file manager has a sidebar entry pilotio opening /data/pilotio, as the file manager of this machine has (home/.config/gtk-3.0/bookmarks).
 The Fearless GUI draws with Vulkan, and the VMs have no 3D acceleration.
 The clean disk of each VM has the Vulkan loader and lavapipe, the Vulkan driver of Mesa that draws on the CPU:
