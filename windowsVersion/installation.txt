@@ -39,9 +39,9 @@ Each command of this list runs from the PowerShell tool with a `timeout` of `180
   winget install Microsoft.VisualStudio.2022.BuildTools --override '--quiet --wait --norestart --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended' (with the C++ build tools: the linker of the msvc toolchain of Rust)
   elan at %USERPROFILE%\.elan, from elan-init.exe of https://github.com/leanprover/elan/releases
   rustup at %USERPROFILE%\.cargo: rustup-init.exe -y --profile minimal --no-modify-path, from https://static.rust-lang.org/rustup/dist/x86_64-pc-windows-msvc/rustup-init.exe
-  lean4export, lean4lean and nanoda_lib cloned and built in C:\data\tools, as the skill lean-kernel-check says
+  lean4export, lean4lean and nanoda_lib cloned and built in C:\data\tools, as the skill lean-kernel-check says, with the `timeout` of the skill
   winget install astral-sh.uv
-  C:\data\tools\voice_maker built as the skill speak-text says
+  C:\data\tools\voice_maker built as the skill speak-text says, with the `timeout` of the skill
   git config --global user.name marcoautomation2
   git config --global user.email marcoautomation2@outlook.com
   git config --global core.autocrlf false
