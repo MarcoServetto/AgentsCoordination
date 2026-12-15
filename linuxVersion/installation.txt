@@ -26,7 +26,7 @@ The desk of this machine has a fixed shape, the one the agentTools tests are rec
     gsettings set org.gnome.mutter center-new-windows true
 The 12 VMs are defined in /etc/libvirt/qemu.
 Each VM <vm> has a clean disk /data/vms/disks/<vm>.qcow2 and runs on its run disk /data/vms/runs/<vm>.qcow2, the disk of its definition: a qcow2 layer over the clean disk, holding only what changes while the VM runs.
-A change to the setup of a VM <vm> is vm.sh open <vm>, the change, vm.sh close <vm> and vm.sh keep <vm>.
+A change to the setup of a VM <vm> is vm.sh open <vm>, the change, vm.sh close <vm> and vm.sh keep <vm>, each from the Bash tool with a `timeout` of `1800000`.
 The clean disk of each VM holds no file of Fearless outside /data/pilotio; each VM logs its user in by itself, answers qemu-guest-agent and mounts /data/pilotio, and its file manager has a sidebar entry pilotio opening /data/pilotio, as the file manager of this machine has (home/.config/gtk-3.0/bookmarks).
 The Fearless GUI draws with Vulkan, and the VMs have no 3D acceleration.
 The clean disk of each VM has the Vulkan loader and lavapipe, the Vulkan driver of Mesa that draws on the CPU:
@@ -112,8 +112,10 @@ plain text form: [keyring] display-name=login lock-on-idle=false lock-after=fals
 encrypted keyring, and a locked one puts an unlock prompt on a screen nobody watches.
 
 Needed Tools, each at its default install path; only install if not present.
+Each command of this list runs from the Bash tool with a `timeout` of `1800000`.
   sudo apt-get install git gh jq curl tmux fakeroot
   sudo apt-get install poppler-utils (pdftoppm: lets the Read tool render PDF pages)
+  sudo apt-get install cargo (the Rust toolchain, cargo and rustc)
   JDK 26 unpacked by hand at /opt/jdk-26.0.2 from https://download.oracle.com/java/26/archive/jdk-26.0.2_linux-x64_bin.tar.gz (never installed: no apt), no JAVA_HOME
   git config --global user.name marcoautomation2
   git config --global user.email marcoautomation2@outlook.com
@@ -126,4 +128,7 @@ Actions:
     git clone https://github.com/MarcoServetto/AgentsCoordination /data/AgentsCoordination
     git -C /data/AgentsCoordination remote add fork https://github.com/marcoautomation2/AgentsCoordination
   Every reset:
-    /data/AgentsCoordination/linuxVersion/reset.sh
+    /data/AgentsCoordination/linuxVersion/reset.sh (from the Bash tool: with `run_in_background` and a `timeout` of `3600000`)
+    A reset whose output holds `deleting /data/AgentsCoordination` and not `rebooting` has unloaded the plugin `background_deadline` in every agent: report its error to the user.
+    When `/data/AgentsCoordination/linuxVersion/autoScripts/agent-supervisor.sh` is missing, delete what is left of `/data/AgentsCoordination` and run the two `AgentsCoordination` lines of `Once:`.
+    Once that file is there, run `sudo systemctl reboot`, so that every agent starts again with the plugin; while that file is missing, a reboot starts no agent.

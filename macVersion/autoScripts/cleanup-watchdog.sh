@@ -8,10 +8,12 @@ mkdir -p "$(dirname "$log")"
 lines=()
 logLine() { lines+=("[$(date '+%Y-%m-%d %H:%M:%S')] $1"); }
 
+underClaude=" $(ps -e -o pid=,ppid=,comm= | awk '{ p[$1] = $2; c[$1] = $3; sub(/.*\//, "", c[$1]) } END { for (i in p) { for (q = p[i]; q > 1; q = p[q]) { if (tolower(c[q]) == "claude") { printf "%s ", i; break } } } }') "
 killed=0
 while IFS=$'\t' read -r pid age exe; do
   [ "$pid" = "$$" ] && continue
   [ "$pid" = "$PPID" ] && continue
+  case "$underClaude" in *" $pid "*) continue;; esac
   case $exe in /System/*|/usr/libexec/*|/usr/sbin/*|/Library/Apple/*) continue;; esac
   cmdline=$(ps -o args= -p "$pid" 2>/dev/null || true)
   set -- $cmdline

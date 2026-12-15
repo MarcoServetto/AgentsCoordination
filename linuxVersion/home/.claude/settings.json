@@ -1,7 +1,8 @@
 {
   "env": {
     "EDITOR": "nano",
-    "CLAUDE_CODE_SHELL_PREFIX": "/data/AgentsCoordination/linuxVersion/autoScripts/command_scope.sh"
+    "CLAUDE_CODE_SHELL_PREFIX": "/data/AgentsCoordination/linuxVersion/autoScripts/command_scope.sh",
+    "CLAUDE_CODE_PLUGIN_DIRS": "/data/AgentsCoordination/linuxVersion/plugins/background_deadline"
   },
   "permissions": {
     "defaultMode": "bypassPermissions"

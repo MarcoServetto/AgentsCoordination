@@ -5,7 +5,7 @@ description: Generate a spoken audio clip from a text, with one of the voices of
 
 # Generating a clip
 
-Write the text to a file, UTF-8, one paragraph per line. Then run:
+Write the text to a file, UTF-8, one paragraph per line. Then run, from the PowerShell tool with `run_in_background` and a `timeout` of `3600000`:
 
 ```powershell
 & C:\data\tools\voice_maker\env\Scripts\python.exe "$HOME\.claude\skills\speak-text\speak.py" explanation1 <text_file> <out_wav>
@@ -22,7 +22,7 @@ A run takes about 40 seconds to load the models, then about 2 seconds for each s
 # Building C:\data\tools\voice_maker
 
 `C:\data\tools\voice_maker` holds the Python environment and the model files that `speak.py` loads.
-When the folder is missing, build it:
+When the folder is missing, build it from the PowerShell tool with `run_in_background` and a `timeout` of `3600000`:
 
 ```powershell
 $t = 'C:\data\tools\voice_maker'

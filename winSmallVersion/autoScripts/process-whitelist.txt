@@ -1,9 +1,10 @@
 # Process whitelist for cleanup-watchdog.ps1: one process name per line, no
-# .exe, case-insensitive, # for comments. Any process NOT listed that has
+# .exe, case-insensitive, # for comments. Any process NOT listed and outside the claude tree that has
 # been alive for more than 1 hour is killed by the hourly sweep. A line may
 # end with a number of minutes: a process of that name is killed only once
 # it has been alive for more than that many minutes. Takes effect on the next
 # sweep.
+# The claude tree is every process whose chain of parents reaches a running claude.exe.
 
 # --- the 4 always-on agents (winSmallCoordinator, winSmall1, winSmall2, winSmall3) ---
 claude
@@ -113,6 +114,7 @@ IntelAudioService
 IntelDisplayUMService
 IntelGraphicsSoftware.Service
 IntelGraphicsSoftware.Service.Graphics
+igfxShaderDistributionService
 PresentMonService
 ipf_helper
 ipf_uf

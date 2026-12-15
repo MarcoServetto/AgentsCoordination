@@ -11,9 +11,17 @@ $limits = @{}
 Get-Content $whitelistFile | ForEach-Object { $_.Trim() } | Where-Object { $_ -and -not $_.StartsWith('#') } | ForEach-Object {
   if ($_ -match '^(.*\S)\s+(\d+)$') { $limits[$Matches[1]] = [int]$Matches[2] } else { $limits[$_] = [double]::PositiveInfinity }
 }
+$procs = @{}
+Get-CimInstance Win32_Process | ForEach-Object { $procs[$_.ProcessId] = $_ }
+function underClaude($p) {
+  $parent = $procs[$p.ParentProcessId]
+  if ($p.ParentProcessId -le 4 -or -not $parent -or -not $parent.CreationDate -or $parent.CreationDate -gt $p.CreationDate) { return $false }
+  if ($parent.Name -eq 'claude.exe') { return $true }
+  underClaude $parent
+}
 $killed = 0
-foreach ($p in Get-CimInstance Win32_Process) {
-  if ($p.ProcessId -le 4 -or $p.ProcessId -eq $PID -or -not $p.CreationDate) { continue }
+foreach ($p in $procs.Values) {
+  if ($p.ProcessId -le 4 -or $p.ProcessId -eq $PID -or -not $p.CreationDate -or (underClaude $p)) { continue }
   $minutes = $limits[[IO.Path]::GetFileNameWithoutExtension($p.Name)]
   if (-not $minutes) { $minutes = 60 }
   if (((Get-Date) - $p.CreationDate).TotalMinutes -lt $minutes) { continue }
