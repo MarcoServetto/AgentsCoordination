@@ -419,6 +419,17 @@ Why: 'flow' specifies what this 'terminal' is.
 The Good version has two separate lines.
 The Bad English is contorted and indirect: 'wherever it can run one that returns what'.
 
+-Write the concrete cases, not a compacted description of the cases.
+When a group has less than 10 members, name every member instead of naming a few members and then the group.
+Example Bad: this is a call to foo.bar, foo.beer, beer.baz, or any of the falguz methods.
+Example Good: this is a call to foo.bar, foo.beer, beer.baz, falguz.a, falguz.b, falguz.c, falguz.d, falguz.e, falguz.f, falguz.g, falguz.h or falguz.i.
+
+-State a rule for everything the rule applies to.
+A qualifier that comes from the topic of the text, and that the rule does not need, makes a fake special case: the reader understands that the rule holds only for the qualified things.
+Example Bad, in a text about blue cars: all the blue cars need to respect the speed limits.
+Example Good: all the cars need to respect the speed limits.
+Why: the Bad version reads as "as a special case, only the blue cars need to respect the speed limits".
+
 -Editing an existing document: one small change at a time, so that a word diff shows each change, and a PR description listing each change as old -> new. A sentence is rephrased only where a word changes the meaning; a sentence that already says the right thing is left alone. When a duplicate is removed, the PR description names the line that keeps the statement.
 
 ## No adding comments
