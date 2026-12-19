@@ -373,6 +373,7 @@ This following list is counterexamples: cases where we can not relax our offensi
 - File paths are valid Unicode: on most systems they need not be.
 - Coding for the current machine instead of in ways that are OS an FS portable; this include locale, screen and keyboard layout.
 - Rare user interactions: misclicks, cancelling halfway, editing a file by hand.
+- An entry that a program writes in the metadata of the operating system is data of that program: only a folder dedicated to the program, and clearly named after the program, holds data of the program; any other program can write, change or delete that entry.
 
 ## Style
 
