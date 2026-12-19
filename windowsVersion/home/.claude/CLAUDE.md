@@ -361,7 +361,7 @@ Design files can assume the following, and code can simply fail with
 and the code does no work to check those assumptions. If a place of code could get simplified (or can be written simpler to begin with) by integrating one of those 'Acceptable assumptions' do simplify that code and add a comment in place about the specific assumption.
 
 Acceptable assumptions under our offensive behaviour style:
-- Storage is reliable: a file system operation reported as successful has changed the drive as it should. Failures come from the input, never from the drive or from other programs using the drive.
+- Storage is reliable: a file system operation reported as successful has changed the drive as it should. Failures come from the input, never from the drive, and the activity of other programs on the drive does not make the drive fail.
 - Platform primitives do what their specification says: OS calls, the runtime, the standard library.
 - The program's own installation is intact: not half deleted or tampered with.
 - Resources are sufficient for normal operation: memory, disk, handles.
