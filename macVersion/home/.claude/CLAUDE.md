@@ -357,6 +357,7 @@ Acceptable assumptions under our offensive behaviour style:
 - Time on one machine moves forward, enough to order events.
 - The environment is live: what is requested eventually happens.
 - There is no adversary on the local machine: protecting private files from an attacker is out of scope.
+- No other program changes the content of a folder dedicated to the program and clearly named after it. Data about this program but written in folders not exclusively dedicated to this program may be changed by other programs.
 - Inputs are within reasonable sizes enough to allow for recursive implementations to work.
 
 This following list is counterexamples: cases where we can not relax our offensive behaviour style:
