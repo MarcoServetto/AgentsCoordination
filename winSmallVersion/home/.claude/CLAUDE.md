@@ -428,6 +428,16 @@ Why: 'flow' specifies what this 'terminal' is.
 The Good version has two separate lines.
 The Bad English is contorted and indirect: 'wherever it can run one that returns what'.
 
+-pointless compaction:
+"this is a call to foo.bar, foo.beer, beer.baz, or any of the falguz methods."
+If there are less than 10 existing "falguz methods", a list of 13 exact cases is better than a list of 'compacted' in this way. Write concrete things over compacted up when possible.
+
+-fake special case
+"all the blue cars need to respect the speed limits."
+Fact: All the cars need to respect the speed limits
+Fact: the model is thinking about blue cars because of the context/topic, so we get 'blue cars', a special case, for something that is way more generally applicable.
+Humans would read that text as "as a very special case, just for blue cars, all blue cars..."
+
 -Editing an existing document: one small change at a time, so that a word diff shows each change, and a PR description listing each change as old -> new. A sentence is rephrased only where a word changes the meaning; a sentence that already says the right thing is left alone. When a duplicate is removed, the PR description names the line that keeps the statement.
 
 ## No adding comments
