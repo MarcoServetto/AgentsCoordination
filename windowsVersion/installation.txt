@@ -12,7 +12,8 @@ sonta has no explorer.exe, never within 5 minutes of boot. Switching user and lo
 workstation are disabled by policy (HideFastUserSwitching, DisableLockWorkstation), and the audit
 of "Other Logon/Logoff Events" is on, so a disconnect leaves a trace in the Security log.
 Claude Code is installed at %USERPROFILE%\.local\bin\claude.exe and logged in to claude.ai.
-The user reaches the desktop remotely over VNC through Tailscale, also to type the password of sonta at the logon screen.
+The user reaches the desktop remotely in two independent ways, each also to type the password of sonta at the logon screen:
+over VNC through Tailscale, and over Chrome Remote Desktop.
 Tailscale: winget install Tailscale.Tailscale (scope machine), logged in once to the user's tailnet as windows-agents
 (tailscale up --unattended --hostname=windows-agents, the printed URL goes to the user; --unattended keeps it connected while nobody is logged in),
 key expiry disabled in the Tailscale admin console.
@@ -25,6 +26,9 @@ TightVNC: winget install GlavSoft.TightVNC (scope machine), only the server, as 
   tvnserver.exe -configservice (the installer property VALUE_OF_PASSWORD stores an uppercase first letter in lowercase);
   HKLM:\SOFTWARE\TightVNC\Server ControlPassword holds the same bytes as Password, UseControlAuthentication = 1 and RemoveWallpaper = 0 (DWord), so a connection leaves the desk as it is;
   Set-NetFirewallRule -DisplayName TightVNC -RemoteAddress 100.64.0.0/10 (only Tailscale addresses); then Restart-Service tvnserver.
+Chrome Remote Desktop: winget install Google.ChromeRemoteDesktopHost, then the user, at this machine, turns on Remote Access
+at https://remotedesktop.google.com/access, signed in to the user's Google account, with the name windows and a PIN only the user knows;
+the service chromoting then starts at every boot.
 
 Needed Tools, each at its default install path; only install if not present.
 Each command of this list runs from the PowerShell tool with a `timeout` of `1800000`.
