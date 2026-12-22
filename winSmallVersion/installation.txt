@@ -12,6 +12,10 @@ of "Other Logon/Logoff Events" is on, so a disconnect leaves a trace in the Secu
 Claude Code is installed at %USERPROFILE%\.local\bin\claude.exe and logged in to claude.ai.
 The user reaches the desktop remotely in two independent ways, each also to type the password of servetto at the logon screen:
 over VNC through Tailscale, and over Chrome Remote Desktop.
+The Wi-Fi VUWstaff connects before any logon, with the shared login VUWstaff of C:\data\accounts.txt (not the password of servetto):
+  netsh wlan set allowexplicitcreds allow=yes;
+  then, in Network and Sharing Center, VUWstaff, Wireless Properties, Security, Advanced settings, 802.1X settings:
+  Specify authentication mode = User authentication, and Save credentials with that login.
 Tailscale: winget install Tailscale.Tailscale (scope machine), logged in once to the user's tailnet as winsmall-agents
 (tailscale up --unattended --hostname=winsmall-agents, the printed URL goes to the user; --unattended keeps it connected while nobody is logged in),
 key expiry disabled in the Tailscale admin console.
