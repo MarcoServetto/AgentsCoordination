@@ -27,11 +27,13 @@ $parents = [ordered]@{
   ZeroToHero = "MarcoServetto"; FearlessTour = "MarcoServetto"
 }
 $branches = 'fearlessBranch1', 'fearlessBranch2', 'fearlessBranch3'
-$keep = @('AgentsCoordination', 'winCoordinator', 'tools', 'fearlessPaper', 'funnelling', 'accounts.txt') + $branches
+$keep = @('AgentsCoordination', 'winCoordinator', 'win4', 'tools', 'fearlessPaper', 'funnelling', 'accounts.txt') + $branches
 
 foreach ($item in Get-ChildItem $data -Force) { if ($keep -notcontains $item.Name) { Nuke $item.FullName } }
-New-Item -ItemType Directory -Force -Path "$data\winCoordinator" | Out-Null
-foreach ($item in Get-ChildItem "$data\winCoordinator" -Force) { Nuke $item.FullName }
+foreach ($d in 'winCoordinator', 'win4') {
+  New-Item -ItemType Directory -Force -Path "$data\$d" | Out-Null
+  foreach ($item in Get-ChildItem "$data\$d" -Force) { Nuke $item.FullName }
+}
 foreach ($b in $branches) {
   New-Item -ItemType Directory -Force -Path "$data\$b" | Out-Null
   foreach ($item in Get-ChildItem "$data\$b" -Force) { Nuke $item.FullName }

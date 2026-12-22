@@ -72,7 +72,7 @@ function check_action() {
 }
 
 Register-ObjectEvent -InputObject ([Microsoft.Win32.SystemEvents]) -EventName SessionEnding -Action {
-  'win1', 'win2', 'win3', 'winCoordinator' | ForEach-Object { clearSession $_ }
+  'win1', 'win2', 'win3', 'win4', 'winCoordinator' | ForEach-Object { clearSession $_ }
 } | Out-Null
 
 while ($true) {
@@ -87,6 +87,7 @@ while ($true) {
 start_agent 'win1' 'C:\data\fearlessBranch1'
 start_agent 'win2' 'C:\data\fearlessBranch2'
 start_agent 'win3' 'C:\data\fearlessBranch3'
+start_agent 'win4' 'C:\data\win4'
 start_agent 'winCoordinator' 'C:\data\winCoordinator'
 
 Start-Sleep -Seconds 60

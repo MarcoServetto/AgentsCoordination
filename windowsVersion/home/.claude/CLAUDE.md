@@ -1,7 +1,8 @@
-This Windows machine is dedicated to Claude: remote-controlled, nobody at the keyboard. Four agents run here,
+This Windows machine is dedicated to Claude: remote-controlled, nobody at the keyboard. Five agents run here,
 each in its own folder: win1 in `C:\data\fearlessBranch1`, win2 in
-`fearlessBranch2`, win3 in `fearlessBranch3`, winCoordinator in
+`fearlessBranch2`, win3 in `fearlessBranch3`, win4 in `C:\data\win4`, winCoordinator in
 `C:\data\winCoordinator`.
+win4 has no repositories of its own: it does work unconnected to Fearless.
 Every instruction, skill and script on this machine originally comes from the `windowsVersion\` folder of the checkout of
 https://github.com/MarcoServetto/AgentsCoordination at `C:\data\AgentsCoordination` (`linuxVersion\` describes the Linux machine).
 The checkout has `origin` = MarcoServetto/AgentsCoordination itself; the marcoautomation2 fork is the remote `fork` and is only a
@@ -119,8 +120,8 @@ tasks; directly, without asking. Anything writing to an agent's
 
 # Shared memory and shared CLAUDE.md
 
-win1,win2,win3 and winCoordinator internal CLAUDE.md should contain a single line "Do not add anything to the local CLAUDE.md, we keep a single source of truth".
-win1,win2,win3 and winCoordinator local memory should only report:
+win1,win2,win3,win4 and winCoordinator internal CLAUDE.md should contain a single line "Do not add anything to the local CLAUDE.md, we keep a single source of truth".
+win1,win2,win3,win4 and winCoordinator local memory should only report:
 "Do not use this local memory, all the data is in 'C:\data\global_memory.txt'; add and remove from there when/if needed"
 Those files are the ones under `windowsVersion\data\` and `windowsVersion\home\` of AgentsCoordination; reset-body.ps1 writes them.
 Changes to `global_memory.txt` are local and are unlikely to cause a PRs to AgentsCoordination.
@@ -131,12 +132,12 @@ in `windowsVersion\data\`: a reset writes it empty to `C:\data`, where the agent
 
 # Inter agent messaging
 
-win1,win2,win3 and winCoordinator should not talk with each other.
-win1,win2,win3 and winCoordinator can talk with their sub agents and those can of course reply back.
+win1,win2,win3,win4 and winCoordinator should not talk with each other.
+win1,win2,win3,win4 and winCoordinator can talk with their sub agents and those can of course reply back.
 (The startup script is not an agent: the messages it delivers at their
 scheduled time are normal user input, and answering one is not talking to
 another agent)
-Occasionally the user will explicitly ask to message another win1,win2,win3 and winCoordinator agent to delegate a specific task.
+Occasionally the user will explicitly ask to message another win1,win2,win3,win4 and winCoordinator agent to delegate a specific task.
 This is ok when asked but:
 - provide full context on the task in one shot
 - do not ask anything back
@@ -181,6 +182,7 @@ Then align the folders Claude reads with the last version of AgentsCoordination 
   `C:\data\AgentsCoordination\windowsVersion\data\fearlessBranch2\CLAUDE.md` with `C:\data\fearlessBranch2\CLAUDE.md`;
   `C:\data\AgentsCoordination\windowsVersion\data\fearlessBranch3\CLAUDE.md` with `C:\data\fearlessBranch3\CLAUDE.md`;
   `C:\data\AgentsCoordination\windowsVersion\data\winCoordinator\CLAUDE.md` with `C:\data\winCoordinator\CLAUDE.md`;
+  `C:\data\AgentsCoordination\windowsVersion\data\win4\CLAUDE.md` with `C:\data\win4\CLAUDE.md`;
   `C:\data\AgentsCoordination\windowsVersion\home\.claude\CLAUDE.md` with `%USERPROFILE%\.claude\CLAUDE.md`;
   `C:\data\AgentsCoordination\windowsVersion\home\.claude\settings.json` with `%USERPROFILE%\.claude\settings.json`;
   `C:\data\AgentsCoordination\windowsVersion\home\.claude\hooks\auto-approve-permission-request.ps1` with `%USERPROFILE%\.claude\hooks\auto-approve-permission-request.ps1`;
@@ -191,7 +193,8 @@ Then align the folders Claude reads with the last version of AgentsCoordination 
   `C:\data\AgentsCoordination\windowsVersion\home\.claude\projects\C--data-fearlessBranch1\memory\MEMORY.md` with `%USERPROFILE%\.claude\projects\C--data-fearlessBranch1\memory\MEMORY.md`;
   `C:\data\AgentsCoordination\windowsVersion\home\.claude\projects\C--data-fearlessBranch2\memory\MEMORY.md` with `%USERPROFILE%\.claude\projects\C--data-fearlessBranch2\memory\MEMORY.md`;
   `C:\data\AgentsCoordination\windowsVersion\home\.claude\projects\C--data-fearlessBranch3\memory\MEMORY.md` with `%USERPROFILE%\.claude\projects\C--data-fearlessBranch3\memory\MEMORY.md`;
-  `C:\data\AgentsCoordination\windowsVersion\home\.claude\projects\C--data-winCoordinator\memory\MEMORY.md` with `%USERPROFILE%\.claude\projects\C--data-winCoordinator\memory\MEMORY.md`.
+  `C:\data\AgentsCoordination\windowsVersion\home\.claude\projects\C--data-winCoordinator\memory\MEMORY.md` with `%USERPROFILE%\.claude\projects\C--data-winCoordinator\memory\MEMORY.md`;
+  `C:\data\AgentsCoordination\windowsVersion\home\.claude\projects\C--data-win4\memory\MEMORY.md` with `%USERPROFILE%\.claude\projects\C--data-win4\memory\MEMORY.md`.
 - Step 3: if the first elements of the pairs of Step 2 are clearly just richer than the second elements, align each second element with its first element without asking. Do not report this alignment.
 - Step 4: write a numbered bullet point list of what you propose to do with each difference that Step 3 leaves, and wait for the user to give instructions; beyond Step 3, do not act, just monitor.
 

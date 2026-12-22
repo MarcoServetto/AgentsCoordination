@@ -6,7 +6,7 @@
 # sweep.
 # The claude tree is every process whose chain of parents reaches a running claude.exe.
 
-# --- the 4 always-on agents (winCoordinator, win1, win2, win3) ---
+# --- the 5 always-on agents (winCoordinator, win1, win2, win3, win4) ---
 claude
 cmd
 conhost
