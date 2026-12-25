@@ -13,15 +13,24 @@ Get-Content $whitelistFile | ForEach-Object { $_.Trim() } | Where-Object { $_ -a
 }
 $procs = @{}
 Get-CimInstance Win32_Process | ForEach-Object { $procs[$_.ProcessId] = $_ }
+$bashPids = @{}
+$bashParents = @{}
+& 'C:\Program Files\Git\usr\bin\ps.exe' -el | Where-Object { $_ -match '^\D*(\d+)\s+(\d+)\s+\d+\s+(\d+)\s' } | ForEach-Object {
+  $bashPids[$Matches[1]] = [uint32]$Matches[3]
+  $bashParents[[uint32]$Matches[3]] = $Matches[2]
+}
 function underClaude($p) {
-  $parent = $procs[$p.ParentProcessId]
-  if ($p.ParentProcessId -le 4 -or -not $parent -or -not $parent.CreationDate -or $parent.CreationDate -gt $p.CreationDate) { return $false }
+  $bashParent = $bashPids["$($bashParents[$p.ProcessId])"]
+  $parent = if ($bashParent) { $procs[$bashParent] } else { $procs[$p.ParentProcessId] }
+  if (-not $parent -or $parent.ProcessId -le 4 -or -not $parent.CreationDate -or (-not $bashParent -and $parent.CreationDate -gt $p.CreationDate)) { return $false }
   if ($parent.Name -eq 'claude.exe') { return $true }
   underClaude $parent
 }
+$tree = @($procs.Values | Where-Object { underClaude $_ })
+$kept = @($tree.ProcessId) + @($tree.ParentProcessId)
 $killed = 0
 foreach ($p in $procs.Values) {
-  if ($p.ProcessId -le 4 -or $p.ProcessId -eq $PID -or -not $p.CreationDate -or (underClaude $p)) { continue }
+  if ($p.ProcessId -le 4 -or $p.ProcessId -eq $PID -or -not $p.CreationDate -or $kept -contains $p.ProcessId) { continue }
   $minutes = $limits[[IO.Path]::GetFileNameWithoutExtension($p.Name)]
   if (-not $minutes) { $minutes = 60 }
   if (((Get-Date) - $p.CreationDate).TotalMinutes -lt $minutes) { continue }
