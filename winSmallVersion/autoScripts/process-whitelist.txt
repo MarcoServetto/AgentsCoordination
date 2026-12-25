@@ -128,10 +128,13 @@ WavesAudioService
 WavesSvc64
 WavesSysSvc64
 
-# --- remote access (Tailscale, TightVNC) ---
+# --- remote access (Tailscale, TightVNC, Chrome Remote Desktop) ---
 tailscaled
 tailscale-ipn
 tvnserver
+remoting_host
+remoting_network
+remoting_desktop
 
 # --- java (Fearless builds and tests) ---
 java 150
